@@ -20,6 +20,7 @@
 #include "f_pc/f_pc_pause.h"
 #include "f_pc/f_pc_priority.h"
 #include "m_Do/m_Do_controller_pad.h"
+#include "dusk/game_clock.h"
 
 #if TARGET_PC
 #include "dusk/game_clock.h"
@@ -68,7 +69,8 @@ void fpcM_Management(fpcM_ManagementFunc i_preExecuteFn, fpcM_ManagementFunc i_p
             }
 
 #ifdef TARGET_PC
-            // The main loop manages painting when simulation and presentation are separated.
+            // The main loop manages painting when simulation and presentation are separated
+            // (interpolation, time scaling, or the decoupled full-speed clock).
             if (!dusk::game_clock::g_frameTiming.separatePresentation)
 #endif
             {

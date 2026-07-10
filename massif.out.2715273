@@ -1,0 +1,2923 @@
+desc: --massif-out-file=massif.out.%p --time-unit=ms --depth=30 --max-snapshots=200
+cmd: build/linux-clang-relwithdebinfo/dusklight --backend opengles -l 1 ./Legend of Zelda, The - Twilight Princess (USA).rvz
+time_unit: ms
+#-----------
+snapshot=0
+#-----------
+time=0
+mem_heap_B=0
+mem_heap_extra_B=0
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=1
+#-----------
+time=10314
+mem_heap_B=364810636
+mem_heap_extra_B=1281316
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=2
+#-----------
+time=20688
+mem_heap_B=474274481
+mem_heap_extra_B=1424343
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=3
+#-----------
+time=28288
+mem_heap_B=478247323
+mem_heap_extra_B=1425277
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=4
+#-----------
+time=40087
+mem_heap_B=478522467
+mem_heap_extra_B=1425317
+mem_stacks_B=0
+heap_tree=detailed
+n9: 478522467 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n0: 46698569 in 5853 places, all below massif's threshold (1.00%)
+ n2: 41943040 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 41943040 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 41943040 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 41943040 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 41943040 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 41943040 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 41943040 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 41943040 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n3: 16409472 0x14A5245F: ralloc_size (ralloc.c:118)
+  n1: 5791248 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5791248 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5791248 in 312 places, all below massif's threshold (1.00%)
+  n0: 5668064 in 35 places, all below massif's threshold (1.00%)
+  n1: 4950160 0x14A524D7: rzalloc_size (ralloc.c:152)
+   n0: 4950160 in 97 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+ n1: 9437248 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 9437248 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 9437248 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 9437248 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 9437248 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 9437248 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n1: 9437248 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 9437248 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 9437248 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 9437248 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 9437248 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 9437248 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 9437248 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 9437248 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 9437248 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 9437248 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 9437248 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 9437248 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 9437248 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=5
+#-----------
+time=51087
+mem_heap_B=478266765
+mem_heap_extra_B=1425947
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=6
+#-----------
+time=64551
+mem_heap_B=539215238
+mem_heap_extra_B=1467770
+mem_stacks_B=0
+heap_tree=detailed
+n9: 539215238 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 83886080 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 83886080 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 83886080 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 83886080 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 83886080 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 83886080 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 83886080 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 83886080 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n0: 49616892 in 5866 places, all below massif's threshold (1.00%)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 16511280 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 10720032 in 36 places, all below massif's threshold (1.00%)
+  n1: 5791248 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5791248 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5791248 in 312 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=7
+#-----------
+time=73980
+mem_heap_B=538538069
+mem_heap_extra_B=1468539
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=8
+#-----------
+time=87346
+mem_heap_B=538327415
+mem_heap_extra_B=1470857
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=9
+#-----------
+time=96920
+mem_heap_B=538596503
+mem_heap_extra_B=1471193
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=10
+#-----------
+time=103235
+mem_heap_B=538590071
+mem_heap_extra_B=1470857
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=11
+#-----------
+time=113356
+mem_heap_B=538066303
+mem_heap_extra_B=1470897
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=12
+#-----------
+time=124878
+mem_heap_B=538319743
+mem_heap_extra_B=1470833
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=13
+#-----------
+time=131623
+mem_heap_B=551992058
+mem_heap_extra_B=1479438
+mem_stacks_B=0
+heap_tree=detailed
+n9: 551992058 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 94371840 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 94371840 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 94371840 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 94371840 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 94371840 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 94371840 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 94371840 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 94371840 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 51843984 in 5867 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 16575248 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 10784000 in 36 places, all below massif's threshold (1.00%)
+  n1: 5791248 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5791248 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5791248 in 312 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=14
+#-----------
+time=142523
+mem_heap_B=548791047
+mem_heap_extra_B=1484129
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=15
+#-----------
+time=154356
+mem_heap_B=548791567
+mem_heap_extra_B=1484161
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=16
+#-----------
+time=161923
+mem_heap_B=548782855
+mem_heap_extra_B=1484121
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=17
+#-----------
+time=171289
+mem_heap_B=548783375
+mem_heap_extra_B=1484137
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=18
+#-----------
+time=182322
+mem_heap_B=548783583
+mem_heap_extra_B=1484153
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=19
+#-----------
+time=195856
+mem_heap_B=548791023
+mem_heap_extra_B=1484129
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=20
+#-----------
+time=206856
+mem_heap_B=548791055
+mem_heap_extra_B=1484137
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=21
+#-----------
+time=216156
+mem_heap_B=548790103
+mem_heap_extra_B=1484073
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=22
+#-----------
+time=224646
+mem_heap_B=548783630
+mem_heap_extra_B=1484170
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=23
+#-----------
+time=234762
+mem_heap_B=549127118
+mem_heap_extra_B=1484210
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=24
+#-----------
+time=244089
+mem_heap_B=548783343
+mem_heap_extra_B=1484145
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=25
+#-----------
+time=257102
+mem_heap_B=548885152
+mem_heap_extra_B=1484480
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=26
+#-----------
+time=264294
+mem_heap_B=548782863
+mem_heap_extra_B=1484129
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=27
+#-----------
+time=275766
+mem_heap_B=549123102
+mem_heap_extra_B=1484162
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=28
+#-----------
+time=287238
+mem_heap_B=551017160
+mem_heap_extra_B=1484576
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=29
+#-----------
+time=300193
+mem_heap_B=546469507
+mem_heap_extra_B=1481037
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=30
+#-----------
+time=305947
+mem_heap_B=550321593
+mem_heap_extra_B=1500407
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=31
+#-----------
+time=317426
+mem_heap_B=550054397
+mem_heap_extra_B=1501883
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=32
+#-----------
+time=324603
+mem_heap_B=549056077
+mem_heap_extra_B=1502403
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=33
+#-----------
+time=333215
+mem_heap_B=551487307
+mem_heap_extra_B=1506549
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=34
+#-----------
+time=344693
+mem_heap_B=551892291
+mem_heap_extra_B=1506285
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=35
+#-----------
+time=354732
+mem_heap_B=553189426
+mem_heap_extra_B=1506734
+mem_stacks_B=0
+heap_tree=detailed
+n9: 553189426 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 96468992 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 96468992 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 96468992 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 96468992 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 96468992 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 96468992 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 96468992 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 96468992 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 50860312 in 5867 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 16659136 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 10867888 in 36 places, all below massif's threshold (1.00%)
+  n1: 5791248 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5791248 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5791248 in 312 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=36
+#-----------
+time=366153
+mem_heap_B=563663178
+mem_heap_extra_B=1524934
+mem_stacks_B=0
+heap_tree=detailed
+n9: 563663178 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 104857600 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 104857600 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 104857600 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 104857600 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 104857600 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 104857600 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 104857600 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 104857600 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 52884144 in 5867 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 16720448 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 10929200 in 36 places, all below massif's threshold (1.00%)
+  n1: 5791248 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5791248 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5791248 in 312 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=37
+#-----------
+time=374764
+mem_heap_B=563558284
+mem_heap_extra_B=1527236
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=38
+#-----------
+time=383389
+mem_heap_B=562342244
+mem_heap_extra_B=1527108
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=39
+#-----------
+time=393459
+mem_heap_B=562752556
+mem_heap_extra_B=1531460
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=40
+#-----------
+time=400994
+mem_heap_B=562436396
+mem_heap_extra_B=1531940
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=41
+#-----------
+time=410326
+mem_heap_B=562829404
+mem_heap_extra_B=1531524
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=42
+#-----------
+time=417355
+mem_heap_B=559841693
+mem_heap_extra_B=1527747
+mem_stacks_B=0
+heap_tree=detailed
+n9: 559841693 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 106954752 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 106954752 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 106954752 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 106954752 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 106954752 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 106954752 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 106954752 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 106954752 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n0: 46947059 in 5868 places, all below massif's threshold (1.00%)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 16738896 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 10947648 in 36 places, all below massif's threshold (1.00%)
+  n1: 5791248 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5791248 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5791248 in 312 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=43
+#-----------
+time=426692
+mem_heap_B=562995887
+mem_heap_extra_B=1547785
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=44
+#-----------
+time=438359
+mem_heap_B=563408784
+mem_heap_extra_B=1551720
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=45
+#-----------
+time=445380
+mem_heap_B=563342378
+mem_heap_extra_B=1550158
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=46
+#-----------
+time=454747
+mem_heap_B=564040968
+mem_heap_extra_B=1552264
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=47
+#-----------
+time=461758
+mem_heap_B=561320811
+mem_heap_extra_B=1567685
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=48
+#-----------
+time=473425
+mem_heap_B=561321083
+mem_heap_extra_B=1567701
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=49
+#-----------
+time=482758
+mem_heap_B=561320571
+mem_heap_extra_B=1567677
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=50
+#-----------
+time=494425
+mem_heap_B=561345659
+mem_heap_extra_B=1567693
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=51
+#-----------
+time=508425
+mem_heap_B=561320571
+mem_heap_extra_B=1567645
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=52
+#-----------
+time=515425
+mem_heap_B=561321083
+mem_heap_extra_B=1567669
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=53
+#-----------
+time=524758
+mem_heap_B=561328763
+mem_heap_extra_B=1567685
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=54
+#-----------
+time=531772
+mem_heap_B=561328763
+mem_heap_extra_B=1567653
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=55
+#-----------
+time=538772
+mem_heap_B=561329275
+mem_heap_extra_B=1567693
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=56
+#-----------
+time=545772
+mem_heap_B=561321083
+mem_heap_extra_B=1567717
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=57
+#-----------
+time=552772
+mem_heap_B=561320571
+mem_heap_extra_B=1567693
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=58
+#-----------
+time=559772
+mem_heap_B=561320571
+mem_heap_extra_B=1567693
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=59
+#-----------
+time=566772
+mem_heap_B=561321083
+mem_heap_extra_B=1567669
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=60
+#-----------
+time=576106
+mem_heap_B=561328763
+mem_heap_extra_B=1567669
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=61
+#-----------
+time=583106
+mem_heap_B=561328755
+mem_heap_extra_B=1567709
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=62
+#-----------
+time=597105
+mem_heap_B=561321083
+mem_heap_extra_B=1567685
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=63
+#-----------
+time=606437
+mem_heap_B=561663098
+mem_heap_extra_B=1567678
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=64
+#-----------
+time=615769
+mem_heap_B=561691538
+mem_heap_extra_B=1567790
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=65
+#-----------
+time=625102
+mem_heap_B=561328755
+mem_heap_extra_B=1567677
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=66
+#-----------
+time=636698
+mem_heap_B=561336955
+mem_heap_extra_B=1567677
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=67
+#-----------
+time=643630
+mem_heap_B=561321083
+mem_heap_extra_B=1567685
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=68
+#-----------
+time=654030
+mem_heap_B=561321083
+mem_heap_extra_B=1567685
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=69
+#-----------
+time=664430
+mem_heap_B=561320571
+mem_heap_extra_B=1567645
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=70
+#-----------
+time=674830
+mem_heap_B=561320571
+mem_heap_extra_B=1567677
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=71
+#-----------
+time=681763
+mem_heap_B=561321083
+mem_heap_extra_B=1567717
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=72
+#-----------
+time=692174
+mem_heap_B=563058083
+mem_heap_extra_B=1554885
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=73
+#-----------
+time=706079
+mem_heap_B=563318755
+mem_heap_extra_B=1553741
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=74
+#-----------
+time=719941
+mem_heap_B=565724971
+mem_heap_extra_B=1569005
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=75
+#-----------
+time=726883
+mem_heap_B=565680403
+mem_heap_extra_B=1569245
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=76
+#-----------
+time=737281
+mem_heap_B=565946116
+mem_heap_extra_B=1570156
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=77
+#-----------
+time=750486
+mem_heap_B=569285230
+mem_heap_extra_B=1571402
+mem_stacks_B=0
+heap_tree=detailed
+n10: 569285230 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 106954752 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 106954752 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 106954752 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 106954752 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 106954752 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 106954752 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 106954752 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 106954752 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n0: 50090356 in 5868 places, all below massif's threshold (1.00%)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 16813216 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 11021968 in 36 places, all below massif's threshold (1.00%)
+  n1: 5791248 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5791248 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5791248 in 312 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+ n1: 6225920 0x16061BF: allocate (new_allocator.h:151)
+  n1: 6225920 0x16061BF: allocate (allocator.h:203)
+   n1: 6225920 0x16061BF: allocate (alloc_traits.h:614)
+    n1: 6225920 0x16061BF: _M_allocate (stl_vector.h:387)
+     n1: 6225920 0x16061BF: reserve (vector.tcc:79)
+      n1: 6225920 0x16061BF: aurora::gfx::resolve_pass_into(std::shared_ptr<aurora::gfx::TextureRef>, aurora::gfx::ClipRect, bool, bool, bool, aurora::Vec4<float>, float, GXTexFmt) (extern/aurora/lib/gfx/common.cpp:855)
+       n1: 6225920 0x1655437: aurora::gx::copy_tex(void const*, bool) (extern/aurora/lib/dolphin/gx/GXFrameBuffer.cpp:81)
+        n1: 6225920 0x1671153: handle_bp (extern/aurora/lib/gx/command_processor.cpp:835)
+         n1: 6225920 0x1671153: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:431)
+          n1: 6225920 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+           n1: 6225920 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+            n1: 6225920 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+             n1: 6225920 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+              n1: 6225920 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+               n1: 6225920 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                n1: 6225920 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                 n0: 6225920 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+#-----------
+snapshot=78
+#-----------
+time=764348
+mem_heap_B=565782629
+mem_heap_extra_B=1570507
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=79
+#-----------
+time=774750
+mem_heap_B=565793525
+mem_heap_extra_B=1572091
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=80
+#-----------
+time=785161
+mem_heap_B=565086253
+mem_heap_extra_B=1572731
+mem_stacks_B=0
+heap_tree=detailed
+n9: 565086253 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 106954752 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 106954752 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 106954752 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 106954752 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 106954752 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 106954752 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 106954752 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 106954752 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 52114243 in 5869 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 16816272 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 11025024 in 36 places, all below massif's threshold (1.00%)
+  n1: 5791248 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5791248 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5791248 in 312 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=81
+#-----------
+time=795557
+mem_heap_B=565323156
+mem_heap_extra_B=1571828
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=82
+#-----------
+time=805963
+mem_heap_B=565586989
+mem_heap_extra_B=1571339
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=83
+#-----------
+time=819824
+mem_heap_B=566814050
+mem_heap_extra_B=1604206
+mem_stacks_B=0
+heap_tree=detailed
+n9: 566814050 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 106954752 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 106954752 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 106954752 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 106954752 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 106954752 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 106954752 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 106954752 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 106954752 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 52959272 in 5899 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 17699040 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 11905696 in 62 places, all below massif's threshold (1.00%)
+  n1: 5793344 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5793344 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5793344 in 372 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=84
+#-----------
+time=833686
+mem_heap_B=567985289
+mem_heap_extra_B=1600671
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=85
+#-----------
+time=840637
+mem_heap_B=566374610
+mem_heap_extra_B=1601590
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=86
+#-----------
+time=851036
+mem_heap_B=566801433
+mem_heap_extra_B=1600551
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=87
+#-----------
+time=857968
+mem_heap_B=566406906
+mem_heap_extra_B=1599998
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=88
+#-----------
+time=868366
+mem_heap_B=566732138
+mem_heap_extra_B=1599678
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=89
+#-----------
+time=878778
+mem_heap_B=566013705
+mem_heap_extra_B=1600351
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=90
+#-----------
+time=885708
+mem_heap_B=566551359
+mem_heap_extra_B=1601345
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=91
+#-----------
+time=896104
+mem_heap_B=569350505
+mem_heap_extra_B=1601807
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=92
+#-----------
+time=909967
+mem_heap_B=564996885
+mem_heap_extra_B=1613843
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=93
+#-----------
+time=920363
+mem_heap_B=566861972
+mem_heap_extra_B=1604612
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=94
+#-----------
+time=930791
+mem_heap_B=567439141
+mem_heap_extra_B=1602899
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=95
+#-----------
+time=937725
+mem_heap_B=566425188
+mem_heap_extra_B=1603204
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=96
+#-----------
+time=948126
+mem_heap_B=567036100
+mem_heap_extra_B=1604412
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=97
+#-----------
+time=958528
+mem_heap_B=567032869
+mem_heap_extra_B=1603643
+mem_stacks_B=0
+heap_tree=detailed
+n9: 567032869 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 106954752 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 106954752 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 106954752 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 106954752 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 106954752 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 106954752 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 106954752 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 106954752 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 53134555 in 5904 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 17742576 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 11949232 in 62 places, all below massif's threshold (1.00%)
+  n1: 5793344 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5793344 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5793344 in 372 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=98
+#-----------
+time=965465
+mem_heap_B=566646644
+mem_heap_extra_B=1604148
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=99
+#-----------
+time=975875
+mem_heap_B=564876573
+mem_heap_extra_B=1615075
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=100
+#-----------
+time=981644
+mem_heap_B=567026669
+mem_heap_extra_B=1605059
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=101
+#-----------
+time=987407
+mem_heap_B=567033837
+mem_heap_extra_B=1605131
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=102
+#-----------
+time=993161
+mem_heap_B=567690049
+mem_heap_extra_B=1605839
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=103
+#-----------
+time=998920
+mem_heap_B=566779664
+mem_heap_extra_B=1605840
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=104
+#-----------
+time=1004674
+mem_heap_B=567709124
+mem_heap_extra_B=1605940
+mem_stacks_B=0
+heap_tree=detailed
+n9: 567709124 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 106954752 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 106954752 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 106954752 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 106954752 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 106954752 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 106954752 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 106954752 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 106954752 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 53805034 in 5904 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 17748352 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 11955008 in 62 places, all below massif's threshold (1.00%)
+  n1: 5793344 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5793344 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5793344 in 372 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=105
+#-----------
+time=1010428
+mem_heap_B=569306000
+mem_heap_extra_B=1605976
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=106
+#-----------
+time=1016182
+mem_heap_B=567592672
+mem_heap_extra_B=1605848
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=107
+#-----------
+time=1021936
+mem_heap_B=566665184
+mem_heap_extra_B=1605928
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=108
+#-----------
+time=1027702
+mem_heap_B=566780105
+mem_heap_extra_B=1605439
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=109
+#-----------
+time=1033469
+mem_heap_B=567043337
+mem_heap_extra_B=1605319
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=110
+#-----------
+time=1039223
+mem_heap_B=567698596
+mem_heap_extra_B=1605420
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=111
+#-----------
+time=1044980
+mem_heap_B=567582921
+mem_heap_extra_B=1605383
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=112
+#-----------
+time=1050734
+mem_heap_B=568435408
+mem_heap_extra_B=1606216
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=113
+#-----------
+time=1056488
+mem_heap_B=567458140
+mem_heap_extra_B=1617876
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=114
+#-----------
+time=1062242
+mem_heap_B=567358692
+mem_heap_extra_B=1618316
+mem_stacks_B=0
+heap_tree=detailed
+n9: 567358692 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 106954752 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 106954752 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 106954752 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 106954752 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 106954752 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 106954752 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 106954752 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 106954752 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 53010682 in 5905 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 18192272 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 12398928 in 62 places, all below massif's threshold (1.00%)
+  n1: 5793344 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5793344 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5793344 in 384 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=115
+#-----------
+time=1067996
+mem_heap_B=568098964
+mem_heap_extra_B=1617724
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=116
+#-----------
+time=1073755
+mem_heap_B=567582117
+mem_heap_extra_B=1617723
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=117
+#-----------
+time=1079509
+mem_heap_B=567594124
+mem_heap_extra_B=1617828
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=118
+#-----------
+time=1085263
+mem_heap_B=568290336
+mem_heap_extra_B=1617864
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=119
+#-----------
+time=1091023
+mem_heap_B=567515365
+mem_heap_extra_B=1614859
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=120
+#-----------
+time=1091669
+mem_heap_B=574971490
+mem_heap_extra_B=1626062
+mem_stacks_B=0
+heap_tree=detailed
+n9: 574971490 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 111149056 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 111149056 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 111149056 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 111149056 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 111149056 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 111149056 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 111149056 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 111149056 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 56421240 in 5905 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 18200208 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 12406864 in 62 places, all below massif's threshold (1.00%)
+  n1: 5793344 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5793344 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5793344 in 384 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=121
+#-----------
+time=1097423
+mem_heap_B=572545952
+mem_heap_extra_B=1625288
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=122
+#-----------
+time=1103185
+mem_heap_B=572495375
+mem_heap_extra_B=1626481
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=123
+#-----------
+time=1108952
+mem_heap_B=572462567
+mem_heap_extra_B=1624873
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=124
+#-----------
+time=1114706
+mem_heap_B=573277884
+mem_heap_extra_B=1631732
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=125
+#-----------
+time=1120461
+mem_heap_B=571771304
+mem_heap_extra_B=1639032
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=126
+#-----------
+time=1126216
+mem_heap_B=571951070
+mem_heap_extra_B=1639122
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=127
+#-----------
+time=1131974
+mem_heap_B=571908607
+mem_heap_extra_B=1638873
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=128
+#-----------
+time=1137733
+mem_heap_B=572194998
+mem_heap_extra_B=1639330
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=129
+#-----------
+time=1143487
+mem_heap_B=572870910
+mem_heap_extra_B=1639218
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=130
+#-----------
+time=1149241
+mem_heap_B=572180471
+mem_heap_extra_B=1639641
+mem_stacks_B=0
+heap_tree=detailed
+n9: 572180471 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 111149056 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 111149056 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 111149056 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 111149056 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 111149056 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 111149056 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 111149056 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 111149056 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 53630333 in 5905 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 18200096 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 12406752 in 62 places, all below massif's threshold (1.00%)
+  n1: 5793344 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5793344 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5793344 in 384 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=131
+#-----------
+time=1154995
+mem_heap_B=573481410
+mem_heap_extra_B=1641494
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=132
+#-----------
+time=1160768
+mem_heap_B=571671159
+mem_heap_extra_B=1639937
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=133
+#-----------
+time=1166522
+mem_heap_B=571831806
+mem_heap_extra_B=1640122
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=134
+#-----------
+time=1172276
+mem_heap_B=571979942
+mem_heap_extra_B=1639914
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=135
+#-----------
+time=1178040
+mem_heap_B=572227295
+mem_heap_extra_B=1639641
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=136
+#-----------
+time=1183794
+mem_heap_B=572912886
+mem_heap_extra_B=1640146
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=137
+#-----------
+time=1189548
+mem_heap_B=572881184
+mem_heap_extra_B=1640208
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=138
+#-----------
+time=1195302
+mem_heap_B=571673494
+mem_heap_extra_B=1640138
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=139
+#-----------
+time=1201056
+mem_heap_B=572468682
+mem_heap_extra_B=1639798
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=140
+#-----------
+time=1206810
+mem_heap_B=571925591
+mem_heap_extra_B=1640257
+mem_stacks_B=0
+heap_tree=detailed
+n9: 571925591 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 111149056 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 111149056 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 111149056 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 111149056 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 111149056 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 111149056 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 111149056 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 111149056 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 53375565 in 5905 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 18199984 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 12406640 in 62 places, all below massif's threshold (1.00%)
+  n1: 5793344 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5793344 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5793344 in 384 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=141
+#-----------
+time=1212564
+mem_heap_B=574511088
+mem_heap_extra_B=1639968
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=142
+#-----------
+time=1218318
+mem_heap_B=574706670
+mem_heap_extra_B=1641306
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=143
+#-----------
+time=1224073
+mem_heap_B=572188790
+mem_heap_extra_B=1640050
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=144
+#-----------
+time=1229827
+mem_heap_B=572178431
+mem_heap_extra_B=1639409
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=145
+#-----------
+time=1235603
+mem_heap_B=569478327
+mem_heap_extra_B=1634681
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=146
+#-----------
+time=1241373
+mem_heap_B=572266783
+mem_heap_extra_B=1645961
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=147
+#-----------
+time=1247140
+mem_heap_B=572261607
+mem_heap_extra_B=1645497
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=148
+#-----------
+time=1252894
+mem_heap_B=572293358
+mem_heap_extra_B=1646722
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=149
+#-----------
+time=1258648
+mem_heap_B=572965526
+mem_heap_extra_B=1646570
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=150
+#-----------
+time=1264402
+mem_heap_B=573016066
+mem_heap_extra_B=1652990
+mem_stacks_B=0
+heap_tree=detailed
+n9: 573016066 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 111149056 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 111149056 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 111149056 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 111149056 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 111149056 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 111149056 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 111149056 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 111149056 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 54464920 in 5905 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 18201104 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 12407760 in 62 places, all below massif's threshold (1.00%)
+  n1: 5793344 0x14A5397F: linear_alloc_child (ralloc.c:1069)
+   n1: 5793344 0x14A5397F: linear_zalloc_child (ralloc.c:1156)
+    n0: 5793344 in 384 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)
+#-----------
+snapshot=151
+#-----------
+time=1270156
+mem_heap_B=573151358
+mem_heap_extra_B=1660842
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=152
+#-----------
+time=1275910
+mem_heap_B=571479734
+mem_heap_extra_B=1677258
+mem_stacks_B=0
+heap_tree=empty
+#-----------
+snapshot=153
+#-----------
+time=1279275
+mem_heap_B=580675334
+mem_heap_extra_B=1704722
+mem_stacks_B=0
+heap_tree=peak
+n9: 580675334 (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+ n1: 268435456 0x16821E7: AllocMEM1 (extern/aurora/lib/dolphin/os/OSMemory.cpp:141)
+  n1: 268435456 0x16821E7: AuroraOSInitMemory() (extern/aurora/lib/dolphin/os/OSMemory.cpp:31)
+   n1: 268435456 0x16821A3: OSInit (extern/aurora/lib/dolphin/os/OSInit.cpp:14)
+    n1: 268435456 0x8DB5C3: game_main(int, char**) (src/m_Do/m_Do_main.cpp:807)
+     n1: 268435456 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+      n1: 268435456 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+       n0: 268435456 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n2: 111149056 0x186706F: bytes::bytes_mut::BytesMut::zeroed (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+  n1: 111149056 0x17B8A1B: nod::disc::preloader::SectorGroupLoader::load (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+   n1: 111149056 0x19238E7: std::sys::backtrace::__rust_begin_short_backtrace (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+    n1: 111149056 0x17AF57F: core::ops::function::FnOnce::call_once{{vtable.shim}} (in /home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight)
+     n1: 111149056 0x18B1E97: call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> (boxed.rs:2240)
+      n1: 111149056 0x18B1E97: <std::sys::thread::unix::Thread>::new::thread_start (unix.rs:118)
+       n1: 111149056 0x4AFF443: start_thread (in /usr/lib64/libc.so.6)
+        n0: 111149056 0x4B6A66B: thread_start (in /usr/lib64/libc.so.6)
+  n0: 0 in 2 places, all below massif's threshold (1.00%)
+ n0: 62096348 in 5941 places, all below massif's threshold (1.00%)
+ n1: 50331648 0x160ECEB: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 50331648 0x160ECEB: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 50331648 0x160ECEB: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:379)
+    n1: 50331648 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 50331648 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 50331648 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 50331648 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 50331648 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 50331648 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 50331648 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 50331648 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 25166848 0x1604733: resize (extern/aurora/lib/gfx/common.hpp:162)
+  n1: 25166848 0x1604733: append (extern/aurora/lib/gfx/common.hpp:101)
+   n2: 25166848 0x1604733: aurora::gfx::queue_texture_upload_data(unsigned char const*, unsigned int, unsigned int, aurora::gl::Texture, aurora::gl::Origin3D, aurora::gl::Extent3D, unsigned int) (extern/aurora/lib/gfx/common.cpp:667)
+    n1: 25166848 0x1620BFF: aurora::gfx::new_static_texture_2d(unsigned int, unsigned int, unsigned int, unsigned int, aurora::ArrayRef<unsigned char>, bool, char const*) (extern/aurora/lib/gfx/texture.cpp:108)
+     n1: 25166848 0x1638433: resolve_static_texture (extern/aurora/lib/gx/gx.cpp:181)
+      n1: 25166848 0x1638433: aurora::gx::resolve_sampled_textures(aurora::gx::ShaderInfo const&) (extern/aurora/lib/gx/gx.cpp:468)
+       n2: 25166848 0x1674B5F: aurora::gx::fifo::push_native_gx_draw(GXPrimitive, GXVtxFmt, unsigned short, std::array<aurora::gx::AttrConfig, 26ul> const&, unsigned char, aurora::gfx::Range, aurora::gfx::Range, unsigned int, bool, bool) (extern/aurora/lib/gx/command_processor.cpp:2289)
+        n1: 16778240 0x1672E8F: try_native_draw_run (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 16778240 0x1672E8F: aurora::gx::fifo::handle_draw(unsigned char, unsigned char const*, unsigned int&, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:1695)
+          n1: 16778240 0x166F2B7: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:0)
+           n1: 16778240 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+            n1: 16778240 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+             n1: 16778240 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+              n1: 16778240 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+               n1: 16778240 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                n1: 16778240 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                 n1: 16778240 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                  n0: 16778240 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+        n1: 8388608 0x16771F7: native_emit_indexed (extern/aurora/lib/gx/command_processor.cpp:0)
+         n1: 8388608 0x16771F7: aurora::gx::fifo::try_native_draw_indexed(GXVtxFmt, unsigned short, unsigned char const*, unsigned int, unsigned char const*, unsigned int, unsigned int) (extern/aurora/lib/gx/command_processor.cpp:2552)
+          n1: 8388608 0x1670A8F: handle_aurora (extern/aurora/lib/gx/command_processor.cpp:2794)
+           n1: 8388608 0x1670A8F: aurora::gx::fifo::process(unsigned char const*, unsigned int, bool) (extern/aurora/lib/gx/command_processor.cpp:488)
+            n1: 8388608 0x1635EDF: aurora::gx::fifo::drain() (extern/aurora/lib/gx/fifo.cpp:75)
+             n1: 8388608 0x15DB91B: end_frame (extern/aurora/lib/aurora.cpp:214)
+              n1: 8388608 0x15DB91B: aurora_end_frame (extern/aurora/lib/aurora.cpp:316)
+               n1: 8388608 0x8D80B3: main01() (src/m_Do/m_Do_main.cpp:365)
+                n1: 8388608 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+                 n1: 8388608 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+                  n1: 8388608 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+                   n0: 8388608 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+    n0: 0 in 1 place, below massif's threshold (1.00%)
+ n1: 25165824 0x1682B9F: ARInit (extern/aurora/lib/dolphin/AR.cpp:65)
+  n1: 25165824 0x16C303B: JKRAram::JKRAram(unsigned int, unsigned int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:62)
+   n1: 25165824 0x16C2F5B: JKRAram::create(unsigned int, unsigned int, int, int, int) (libs/JSystem/src/JKernel/JKRAram.cpp:36)
+    n1: 25165824 0x16BA89F: JFWSystem::init() (libs/JSystem/src/JFramework/JFWSystem.cpp:72)
+     n1: 25165824 0x918173: mDoMch_Create() (src/m_Do/m_Do_machine.cpp:916)
+      n1: 25165824 0x8D7C4F: main01() (src/m_Do/m_Do_main.cpp:211)
+       n1: 25165824 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+        n1: 25165824 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+         n1: 25165824 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+          n0: 25165824 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 18228944 0x14A5245F: ralloc_size (ralloc.c:118)
+  n0: 18228944 in 63 places, all below massif's threshold (1.00%)
+ n1: 10485760 0x160EC73: resize (extern/aurora/lib/gfx/common.hpp:149)
+  n1: 10485760 0x160EC73: reserve_extra (extern/aurora/lib/gfx/common.hpp:130)
+   n1: 10485760 0x160EC73: aurora::gfx::FramePacket::reset() (extern/aurora/lib/gfx/common.cpp:378)
+    n1: 10485760 0x16094BF: aurora::gfx::begin_frame() (extern/aurora/lib/gfx/common.cpp:1462)
+     n1: 10485760 0x15DB8F7: begin_frame (extern/aurora/lib/aurora.cpp:204)
+      n1: 10485760 0x15DB8F7: aurora_begin_frame (extern/aurora/lib/aurora.cpp:315)
+       n1: 10485760 0x8D7E93: main01() (src/m_Do/m_Do_main.cpp:287)
+        n1: 10485760 0x8DBACB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:880)
+         n1: 10485760 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+          n1: 10485760 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+           n0: 10485760 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+ n1: 9615450 0x1092C37: allocate (new_allocator.h:151)
+  n1: 9615450 0x1092C37: allocate (allocator.h:203)
+   n1: 9615450 0x1092C37: allocate (alloc_traits.h:614)
+    n1: 9615450 0x1092C37: _M_allocate (stl_vector.h:387)
+     n1: 9615450 0x1092C37: _M_default_append (vector.tcc:789)
+      n2: 9615450 0x1092C37: std::vector<unsigned char, std::allocator<unsigned char> >::resize(unsigned long) (stl_vector.h:1146)
+       n1: 9593558 0x1573217: dusk::mods::manifest::initialize() (src/dusk/mods/manifest.cpp:278)
+        n1: 9593558 0x157D31F: dusk::mods::ModLoader::init() (src/dusk/mods/loader/loader.cpp:660)
+         n1: 9593558 0x8DBABB: game_main(int, char**) (src/m_Do/m_Do_main.cpp:876)
+          n1: 9593558 0x8D6587: DuskMain (src/dusk/main.cpp:212)
+           n1: 9593558 0x8D6587: aurora_main (src/dusk/main.cpp:223)
+            n0: 9593558 0x4A9621B: (below main) (in /usr/lib64/libc.so.6)
+       n0: 21892 in 1 place, below massif's threshold (1.00%)

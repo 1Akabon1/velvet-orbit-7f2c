@@ -306,6 +306,12 @@ void main01(void) {
                     dusk::gyro::read(dusk::game_clock::kSimPeriod);
                     fapGm_Execute();
                     mDoAud_Execute();
+                    // Decoupled mode suppresses the painter-internal state machines at their
+                    // original sites (the painter runs at the render rate there), so they are
+                    // stepped here instead -- once per tick, not once per paint.
+                    if (dusk::game_clock::decoupled_active()) {
+                        dusk::game_clock::advance_paint_side_calcs();
+                    }
                     dusk::game_clock::commit_sim_tick();
                 }
             }

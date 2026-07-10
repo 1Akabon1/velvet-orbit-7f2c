@@ -1,0 +1,112 @@
+diff --git a/lib/gfx/common.cpp b/lib/gfx/common.cpp
+index 73ed55d..d2ddc5a 100644
+--- a/lib/gfx/common.cpp
++++ b/lib/gfx/common.cpp
+@@ -923,7 +923,15 @@ void initialize() {
+     std::lock_guard lock{g_presentStatsMutex};
+     g_presentTimes.clear();
+   }
+-  render_worker::initialize();
++  // Dawn's OpenGL/OpenGLES backend is single-threaded: its EGL context is bound
++  // to the thread that created the device, so submitting from the render-worker
++  // thread makes eglMakeCurrent fail with EGL_BAD_ACCESS. Skip the worker for
++  // GL/GLES; render_worker::enqueue() then runs all work inline on the main
++  // thread. Mali handhelds are GLES-only, so this is Mali-bringup step #3.
++  if (webgpu::g_backendType != wgpu::BackendType::OpenGL &&
++      webgpu::g_backendType != wgpu::BackendType::OpenGLES) {
++    render_worker::initialize();
++  }
+   // This appears to take a while and blocks the render thread for periods of time
+   // render_worker::set_event_pump([] {
+   //   if (g_instance) {
+diff --git a/lib/gfx/depth_peek.cpp b/lib/gfx/depth_peek.cpp
+index 8ba493c..17c83a6 100644
+--- a/lib/gfx/depth_peek.cpp
++++ b/lib/gfx/depth_peek.cpp
+@@ -371,7 +371,8 @@ void encode_frame_snapshot(const wgpu::CommandEncoder& cmd, const wgpu::TextureV
+     byteSize = slot->byteSize;
+   }
+ 
+-  ASSERT(render_worker::is_worker_thread(), "Depth peek queue write must run on the render worker");
++  ASSERT(render_worker::is_worker_thread() || !render_worker::is_running(),
++         "Depth peek queue write must run on the render worker");
+   g_queue.WriteBuffer(paramsBuffer, 0, &params, sizeof(params));
+ 
+   const std::array bindGroupEntries{
+diff --git a/lib/gfx/render_worker.cpp b/lib/gfx/render_worker.cpp
+index 1484076..c6fc014 100644
+--- a/lib/gfx/render_worker.cpp
++++ b/lib/gfx/render_worker.cpp
+@@ -267,4 +267,9 @@ bool is_worker_thread() noexcept { return g_workerThreadId == std::this_thread::
+ 
+ bool is_idle() noexcept { return g_pendingItems.load(std::memory_order_acquire) == 0; }
+ 
++// True when the worker thread is running. When false (the OpenGL/GLES backend is
++// single-threaded, so the worker is never started), enqueue() runs work inline
++// on the calling thread and worker-thread assertions must accept it instead.
++bool is_running() noexcept { return g_running.load(std::memory_order_acquire); }
++
+ } // namespace aurora::gfx::render_worker
+diff --git a/lib/gfx/render_worker.hpp b/lib/gfx/render_worker.hpp
+index 7d652ca..381ee4b 100644
+--- a/lib/gfx/render_worker.hpp
++++ b/lib/gfx/render_worker.hpp
+@@ -84,5 +84,6 @@ void synchronize();
+ 
+ bool is_worker_thread() noexcept;
+ bool is_idle() noexcept;
++bool is_running() noexcept;
+ 
+ } // namespace aurora::gfx::render_worker
+diff --git a/lib/webgpu/gpu.cpp b/lib/webgpu/gpu.cpp
+index 0c747b2..f8f353c 100644
+--- a/lib/webgpu/gpu.cpp
++++ b/lib/webgpu/gpu.cpp
+@@ -628,7 +628,8 @@ const TextureWithSampler& resample_present_source(const wgpu::CommandEncoder& en
+       .frameWidth = static_cast<float>(width),
+       .frameHeight = static_cast<float>(height),
+   };
+-  ASSERT(gfx::render_worker::is_worker_thread(), "Present resample queue write must run on the render worker");
++  ASSERT(gfx::render_worker::is_worker_thread() || !gfx::render_worker::is_running(),
++         "Present resample queue write must run on the render worker");
+   g_queue.WriteBuffer(g_ResampleUniformBuffer, 0, &uniform, sizeof(uniform));
+ 
+   const std::array bindGroupEntries{
+@@ -764,7 +765,17 @@ bool initialize(AuroraBackend auroraBackend, bool allowCpu) {
+     return false;
+   }
+   {
++    // Dawn's OpenGL/OpenGLES adapters only enumerate under the WebGPU
++    // Compatibility feature level; Core is not fully supported on GL/GLES.
++    // Without this, RequestAdapter returns "No supported adapters" on Mesa and
++    // Aurora silently falls back to Vulkan. Mali handhelds are GLES-only, so
++    // this is Mali-bringup step #1. (PortMaster: see CLAUDE.md.)
++    wgpu::FeatureLevel featureLevel = wgpu::FeatureLevel::Undefined;
++    if (backend == wgpu::BackendType::OpenGLES || backend == wgpu::BackendType::OpenGL) {
++      featureLevel = wgpu::FeatureLevel::Compatibility;
++    }
+     const wgpu::RequestAdapterOptions options{
++        .featureLevel = featureLevel,
+         .powerPreference = wgpu::PowerPreference::HighPerformance,
+         .backendType = backend,
+         .compatibleSurface = g_surface,
+diff --git a/lib/window.cpp b/lib/window.cpp
+index 5c4ed59..5634368 100644
+--- a/lib/window.cpp
++++ b/lib/window.cpp
+@@ -281,7 +281,14 @@ bool create_window(AuroraBackend backend) {
+ #ifdef DAWN_ENABLE_BACKEND_OPENGL
+   case BACKEND_OPENGL:
+   case BACKEND_OPENGLES:
+-    flags |= SDL_WINDOW_OPENGL;
++    // Only let SDL create/own a GL context when Dawn will NOT own EGL itself.
++    // With DUSKLIGHT_PORTMASTER_X11_DAWN set, Dawn creates its own EGL context
++    // on the render-worker thread; an SDL-owned context on the main thread then
++    // makes Dawn's eglMakeCurrent fail with EGL_BAD_ACCESS. This is how GLES
++    // runs on desktop X11 and on the Mali device. (Mali-bringup step #2.)
++    if (SDL_getenv("DUSKLIGHT_PORTMASTER_X11_DAWN") == nullptr) {
++      flags |= SDL_WINDOW_OPENGL;
++    }
+     break;
+ #endif
+ #endif

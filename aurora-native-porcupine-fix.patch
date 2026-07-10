@@ -1,0 +1,1586 @@
+From aaddb235591a3fafe7c5dafe1a60681769954ded Mon Sep 17 00:00:00 2001
+From: Brian Degenhardt <bmd@bmdhacks.com>
+Date: Mon, 6 Jul 2026 22:02:11 -0700
+Subject: [PATCH] WIP: native vertex-fetch porcupine fix + content-hash vertex
+ cache
+
+Preserved before resetting the port to clean upstream (TwilitRealm 1.4.1 /
+encounter aurora 22351fb0). Our uncommitted work on top of jckhng aurora 9031eaf:
+native GX vertex expansion into hardware attributes, content-hash vertex cache
+(lib/gfx/common.cpp), branchless unaligned loads (shader.cpp). Fixes the skinned
+porcupine and cuts CPU draw cost. Reapply/reference when redoing the Mali bringup.
+
+Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
+---
+ lib/gfx/common.cpp           |   92 +++
+ lib/gfx/common.hpp           |   12 +
+ lib/gx/command_processor.cpp | 1081 ++++++++++++++++++++++++++++++----
+ lib/gx/gx.hpp                |    7 +
+ lib/gx/pipeline.cpp          |    6 +-
+ lib/gx/pipeline.hpp          |    3 +
+ lib/gx/shader.cpp            |   97 ++-
+ 7 files changed, 1124 insertions(+), 174 deletions(-)
+
+diff --git a/lib/gfx/common.cpp b/lib/gfx/common.cpp
+index f5f9891..b22dde0 100644
+--- a/lib/gfx/common.cpp
++++ b/lib/gfx/common.cpp
+@@ -163,6 +163,27 @@ static uint64_t s_timingMaxFrameUs = 0;
+ static uint32_t s_portmasterCachedVertexOffset = PortmasterVertexCacheOffset;
+ static uint32_t s_portmasterCachedIndexOffset = PortmasterIndexCacheOffset;
+ 
++// Persistent cache for CPU-expanded native-fetch geometry. Separate from the shared
++// per-frame buffers so cached ranges can never be clobbered by ring uploads.
++wgpu::Buffer g_nativeVertexCacheBuffer;
++wgpu::Buffer g_nativeIndexCacheBuffer;
++static uint32_t s_nativeVertexCacheOffset = 0;
++static uint32_t s_nativeIndexCacheOffset = 0;
++static bool s_nativeGeomCacheResetPending = false;
++
++static uint64_t native_geom_cache_vertex_size() noexcept {
++  static const uint64_t size = [] {
++    const char* v = std::getenv("DUSKLIGHT_GX_GEOM_CACHE_MB");
++    const long mb = (v != nullptr && v[0] != '\0') ? std::strtol(v, nullptr, 10) : 0;
++    return static_cast<uint64_t>(mb > 0 ? mb : 24) * 1024 * 1024;
++  }();
++  return size;
++}
++
++static uint64_t native_geom_cache_index_size() noexcept {
++  return std::max<uint64_t>(native_geom_cache_vertex_size() / 8, 2 * 1024 * 1024);
++}
++
+ static bool portmaster_timing_enabled() noexcept {
+   const char* disabled = std::getenv("DUSKLIGHT_PORTMASTER_TIMING");
+   if (disabled != nullptr && disabled[0] == '0') {
+@@ -839,6 +860,12 @@ void shutdown() {
+   g_uniformBuffer = {};
+   g_indexBuffer = {};
+   g_storageBuffer = {};
++  g_nativeVertexCacheBuffer = {};
++  g_nativeIndexCacheBuffer = {};
++  s_nativeVertexCacheOffset = 0;
++  s_nativeIndexCacheOffset = 0;
++  s_nativeGeomCacheResetPending = false;
++  gx::fifo::on_native_geometry_cache_reset();
+   g_vertexTextureBindGroup = {};
+   g_vertexTextureBindGroupLayout = {};
+   g_vertexDataTexture = {};
+@@ -904,6 +931,14 @@ bool begin_frame() {
+       g_instance.ProcessEvents();
+     }
+   }
++  if (s_nativeGeomCacheResetPending) UNLIKELY {
++    // Safe point: every frame referencing previously cached ranges has been submitted,
++    // and the queue is serial, so overwriting the cache regions cannot race the GPU.
++    s_nativeGeomCacheResetPending = false;
++    s_nativeVertexCacheOffset = 0;
++    s_nativeIndexCacheOffset = 0;
++    gx::fifo::on_native_geometry_cache_reset();
++  }
+   size_t bufferOffset = 0;
+   const auto& stagingBuf = g_stagingBuffers[currentStagingBuffer];
+   const auto mapBuffer = [&](ByteBuffer& buf, uint64_t size) {
+@@ -1334,6 +1369,63 @@ std::pair<Range, bool> push_portmaster_cached_indices(const uint8_t* data, size_
+   return {range, true};
+ }
+ 
++static bool ensure_native_geom_cache_buffers() {
++  if (g_nativeVertexCacheBuffer && g_nativeIndexCacheBuffer) {
++    return true;
++  }
++  if (!g_device) {
++    return false;
++  }
++  const wgpu::BufferDescriptor vtxDescriptor{
++      .label = "Native Geometry Vertex Cache",
++      .usage = wgpu::BufferUsage::Vertex | wgpu::BufferUsage::CopyDst,
++      .size = native_geom_cache_vertex_size(),
++  };
++  g_nativeVertexCacheBuffer = g_device.CreateBuffer(&vtxDescriptor);
++  const wgpu::BufferDescriptor idxDescriptor{
++      .label = "Native Geometry Index Cache",
++      .usage = wgpu::BufferUsage::Index | wgpu::BufferUsage::CopyDst,
++      .size = native_geom_cache_index_size(),
++  };
++  g_nativeIndexCacheBuffer = g_device.CreateBuffer(&idxDescriptor);
++  return g_nativeVertexCacheBuffer && g_nativeIndexCacheBuffer;
++}
++
++static std::pair<Range, bool> push_native_cached(const wgpu::Buffer& buffer, uint32_t& cursor, uint64_t limit,
++                                                 const uint8_t* data, size_t length) {
++  auto [range, ok] = reserve_portmaster_cache_range(cursor, static_cast<uint32_t>(limit), length, 4);
++  if (!ok) {
++    return {{}, false};
++  }
++  if (range.size == length) {
++    g_queue.WriteBuffer(buffer, range.offset, data, length);
++  } else {
++    // WriteBuffer requires a 4-byte-aligned size; pad the tail.
++    std::vector<uint8_t> padded(range.size);
++    std::memcpy(padded.data(), data, length);
++    g_queue.WriteBuffer(buffer, range.offset, padded.data(), padded.size());
++  }
++  return {range, true};
++}
++
++std::pair<Range, bool> push_native_cached_verts(const uint8_t* data, size_t length) {
++  if (!ensure_native_geom_cache_buffers()) {
++    return {{}, false};
++  }
++  return push_native_cached(g_nativeVertexCacheBuffer, s_nativeVertexCacheOffset, native_geom_cache_vertex_size(), data,
++                            length);
++}
++
++std::pair<Range, bool> push_native_cached_indices(const uint8_t* data, size_t length) {
++  if (!ensure_native_geom_cache_buffers()) {
++    return {{}, false};
++  }
++  return push_native_cached(g_nativeIndexCacheBuffer, s_nativeIndexCacheOffset, native_geom_cache_index_size(), data,
++                            length);
++}
++
++void request_native_geometry_cache_reset() noexcept { s_nativeGeomCacheResetPending = true; }
++
+ Range push_uniform(const uint8_t* data, size_t length) {
+   return push(g_uniforms, data, length, g_cachedLimits.minUniformBufferOffsetAlignment);
+ }
+diff --git a/lib/gfx/common.hpp b/lib/gfx/common.hpp
+index 63bfe53..93f784d 100644
+--- a/lib/gfx/common.hpp
++++ b/lib/gfx/common.hpp
+@@ -184,6 +184,10 @@ extern wgpu::Buffer g_vertexBuffer;
+ extern wgpu::Buffer g_uniformBuffer;
+ extern wgpu::Buffer g_indexBuffer;
+ extern wgpu::Buffer g_storageBuffer;
++// Persistent cache for CPU-expanded native-fetch geometry; survives across frames
++// (unlike the per-frame staging rings above). Created lazily on first use.
++extern wgpu::Buffer g_nativeVertexCacheBuffer;
++extern wgpu::Buffer g_nativeIndexCacheBuffer;
+ extern wgpu::BindGroupLayout g_staticBindGroupLayout;
+ extern wgpu::BindGroup g_staticBindGroup;
+ extern wgpu::BindGroupLayout g_vertexTextureBindGroupLayout;
+@@ -259,6 +263,14 @@ static Range push_indices(ArrayRef<T> data) {
+ }
+ std::pair<Range, bool> push_portmaster_cached_verts(const uint8_t* data, size_t length);
+ std::pair<Range, bool> push_portmaster_cached_indices(const uint8_t* data, size_t length);
++// Upload into the persistent native geometry cache buffers. Returns {range, true} on
++// success; {_, false} when the cache is exhausted (caller should fall back to the
++// per-frame ring and request a reset).
++std::pair<Range, bool> push_native_cached_verts(const uint8_t* data, size_t length);
++std::pair<Range, bool> push_native_cached_indices(const uint8_t* data, size_t length);
++// Deferred reset of the native geometry cache; takes effect at the next begin_frame
++// (safe point: all prior frames referencing cached ranges have been submitted).
++void request_native_geometry_cache_reset() noexcept;
+ Range push_uniform(const uint8_t* data, size_t length);
+ template <typename T>
+ static Range push_uniform(const T& data) {
+diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
+index d62306b..e9a56e9 100644
+--- a/lib/gx/command_processor.cpp
++++ b/lib/gx/command_processor.cpp
+@@ -12,7 +12,10 @@
+ #include <tracy/Tracy.hpp>
+ 
+ #include <algorithm>
++#include <atomic>
+ #include <cmath>
++#include <csignal>
++#include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
+ #include <optional>
+@@ -474,6 +477,10 @@ static constexpr u8 CP_CMD_LOAD_BP_REG = GX_LOAD_BP_REG & GX_OPCODE_MASK;
+ static constexpr u8 CP_OPCODE_MASK = GX_OPCODE_MASK;
+ static constexpr u8 CP_VAT_MASK = GX_VAT_MASK;
+ 
++// Bumped by GX_CMD_INVL_VC (GXInvalidateVtxCache); invalidates memoized attribute
++// array content hashes used by the native geometry cache.
++static u32 s_gxArrayInvalidateGen = 0;
++
+ // Read helpers for big/little endian
+ #if _MSC_VER
+ template<typename T>
+@@ -799,7 +806,10 @@ void process(const u8* data, u32 size, bool bigEndian) {
+       ZoneScopedN("LOAD_INDX");
+       // Indexed XF load: 4 bytes of data
+       CHECK(pos + 4 <= size, "indexed XF read overrun");
+-      u32 arrayType = GX_POS_MTX_ARRAY + (opcode - (CP_CMD_LOAD_INDX_A / 0x08));
++      // Indexed loads A/B/C/D select the pos/nrm/tex/light matrix arrays in
++      // order. The opcodes are spaced 0x08 apart (A=0x20, B=0x28, C=0x30,
++      // D=0x38), so the array offset is (opcode - A) / 8, not opcode - (A / 8).
++      u32 arrayType = GX_POS_MTX_ARRAY + (opcode - CP_CMD_LOAD_INDX_A) / 0x08;
+       u8 srcArrayIdx = data[pos++];
+       auto const& array = g_gxState.arrays[arrayType];
+       u8* srcData = ((u8*)array.data) + srcArrayIdx * array.stride;
+@@ -824,7 +834,9 @@ void process(const u8* data, u32 size, bool bigEndian) {
+     }
+ 
+     case CP_CMD_INVAL_VTX: {
+-      // Invalidate vertex cache
++      // Invalidate vertex cache: the game may have rewritten attribute array contents
++      // in place (e.g. particle systems), so drop memoized array content hashes.
++      ++s_gxArrayInvalidateGen;
+       break;
+     }
+ 
+@@ -1934,12 +1946,7 @@ static u32 calculate_last_vtx_size(GXVtxFmt fmt) {
+ static void handle_draw_unmerged(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, gfx::Range vertRange,
+                                  bool forceNativePosColor = false, const ShaderConfig* forcedNativeShaderConfig = nullptr,
+                                  bool forceTextureVertexFetch = false, gfx::Range forcedIdxRange = {},
+-                                 u32 forcedIndexCount = 0);
+-
+-struct CpuExpandedDraw {
+-  ByteBuffer vertices;
+-  ShaderConfig shaderConfig;
+-};
++                                 u32 forcedIndexCount = 0, bool cachedGeometry = false);
+ 
+ enum class PortmasterExpandPath : u8 {
+   Generic,
+@@ -1967,6 +1974,46 @@ static bool portmaster_texture_vertex_fetch_mode() {
+   return enabled;
+ }
+ 
++// How triangle geometry reaches the GPU:
++// - Native: CPU expands GX vertex streams (resolving indexed attributes) into flat
++//   hardware vertex attribute streams, cached across frames. This is the path every
++//   driver's fast lane expects; the software-fetch paths below rely on shader-side
++//   unaligned byte addressing that sits in driver grey areas (observed miscompiles
++//   on AGX with odd FIFO strides).
++// - Storage: raw FIFO bytes in a storage buffer, vertex shader software-fetches.
++// - Texture: raw FIFO bytes in a texture, for GLES targets without vertex SSBOs.
++// Non-triangle primitives and non-expandable formats fall back to Storage (or Texture
++// on storage-less targets) regardless of mode.
++enum class GxVertexMode : u8 { Native, Storage, Texture };
++
++static GxVertexMode gx_vertex_mode() {
++  static const GxVertexMode mode = [] {
++    if (const char* v = std::getenv("DUSKLIGHT_GX_VERTEX_MODE"); v != nullptr && v[0] != '\0') {
++      switch (v[0]) {
++      case 'n':
++      case 'N':
++        return GxVertexMode::Native;
++      case 's':
++      case 'S':
++        return GxVertexMode::Storage;
++      case 't':
++      case 'T':
++        return GxVertexMode::Texture;
++      default:
++        Log.warn("Unrecognized DUSKLIGHT_GX_VERTEX_MODE '{}'; expected native/storage/texture", v);
++        break;
++      }
++    }
++    if (portmaster_no_vertex_storage_mode()) {
++      // Storage-less PortMaster targets keep their existing default until native mode
++      // is validated on device.
++      return portmaster_texture_vertex_fetch_mode() ? GxVertexMode::Texture : GxVertexMode::Native;
++    }
++    return GxVertexMode::Native;
++  }();
++  return mode;
++}
++
+ static u8 canonical_attr_size(GXAttr attr) {
+   if (attr == GX_VA_PNMTXIDX || (attr >= GX_VA_TEX0MTXIDX && attr <= GX_VA_TEX7MTXIDX)) {
+     return 4;
+@@ -2380,14 +2427,11 @@ static void append_portmaster_native_attr(ByteBuffer& out, GXAttr attr, const u8
+   FATAL("PortMaster CPU vertex expansion: unsupported attr {}", attr);
+ }
+ 
+-static std::optional<CpuExpandedDraw> expand_portmaster_generic_draw(GXVtxFmt fmt, const u8* data, u32 pos,
+-                                                                     u16 vtxCount, u32 vtxSize, bool bigEndian) {
+-  CpuExpandedDraw expanded;
+-  if (!build_portmaster_native_shader_config(fmt, expanded.shaderConfig)) {
+-    return std::nullopt;
+-  }
+-  expanded.vertices.reserve_extra(static_cast<size_t>(vtxCount) * expanded.shaderConfig.vtxStride);
+-
++// Expand one FIFO vertex segment (a contiguous run of vtxCount vertices) into flat
++// native vertex attributes, appending to `out`. The caller must have validated the
++// format with build_portmaster_native_shader_config and array presence beforehand.
++static void expand_portmaster_generic_segment(GXVtxFmt fmt, const u8* data, u32 pos, u16 vtxCount, u32 vtxSize,
++                                              bool bigEndian, ByteBuffer& out) {
+   const auto& vtxFmt = g_gxState.vtxFmts[fmt];
+   for (u16 v = 0; v < vtxCount; ++v) {
+     const auto* fifoVertex = data + pos + v * vtxSize;
+@@ -2416,51 +2460,10 @@ static std::optional<CpuExpandedDraw> expand_portmaster_generic_draw(GXVtxFmt fm
+         attrSrc = static_cast<const u8*>(array.data) + arrayOffset;
+         attrBigEndian = !array.le;
+       }
+-      append_portmaster_native_attr(expanded.vertices, attr, attrSrc, attrFmt, attrBigEndian);
++      append_portmaster_native_attr(out, attr, attrSrc, attrFmt, attrBigEndian);
+       srcOffset += consumedSize;
+     }
+   }
+-  return expanded;
+-}
+-
+-static bool can_expand_direct_pos_color(GXVtxFmt fmt, u32 vtxSize) {
+-  if (vtxSize != 16 || g_gxState.vtxDesc[GX_VA_POS] != GX_DIRECT || g_gxState.vtxDesc[GX_VA_CLR0] != GX_DIRECT) {
+-    return false;
+-  }
+-  for (int i = GX_VA_PNMTXIDX; i <= GX_VA_TEX7; ++i) {
+-    if (i == GX_VA_POS || i == GX_VA_CLR0) {
+-      continue;
+-    }
+-    if (g_gxState.vtxDesc[i] != GX_NONE) {
+-      return false;
+-    }
+-  }
+-
+-  const auto& vtxFmt = g_gxState.vtxFmts[fmt];
+-  const auto& posFmt = vtxFmt.attrs[GX_VA_POS];
+-  const auto& clrFmt = vtxFmt.attrs[GX_VA_CLR0];
+-  const bool posMatches = comp_cnt_count(GX_VA_POS, posFmt.cnt) == 3 && posFmt.type == GX_F32;
+-  const bool clrMatches = comp_cnt_count(GX_VA_CLR0, clrFmt.cnt) == 1 &&
+-                          (clrFmt.type == GX_RGBA8 || clrFmt.type == GX_RGBX8);
+-  return posMatches && clrMatches;
+-}
+-
+-static ByteBuffer expand_direct_pos_color(GXVtxFmt fmt, const u8* data, u32 pos, u16 vtxCount, bool bigEndian) {
+-  const auto& clrFmt = g_gxState.vtxFmts[fmt].attrs[GX_VA_CLR0];
+-  ByteBuffer expanded;
+-  expanded.reserve_extra(static_cast<size_t>(vtxCount) * 16);
+-  for (u16 v = 0; v < vtxCount; ++v) {
+-    const auto* vtx = data + pos + v * 16;
+-    const std::array position{
+-        read_f32(vtx + 0, bigEndian),
+-        read_f32(vtx + 4, bigEndian),
+-        read_f32(vtx + 8, bigEndian),
+-    };
+-    const auto color = read_color_as_rgba8(vtx + 12, clrFmt.type, bigEndian);
+-    expanded.append(position);
+-    expanded.append(color);
+-  }
+-  return expanded;
+ }
+ 
+ static bool can_expand_index16_pos_color(GXVtxFmt fmt, u32 vtxSize) {
+@@ -2869,6 +2872,863 @@ static bool portmaster_find_or_upload_strip_batch_cache(GXVtxFmt fmt, u32 fifoSt
+   return true;
+ }
+ 
++// ---------------------------------------------------------------------------
++// Native geometry cache: runs of GX draws are CPU-expanded once into flat hardware
++// vertex attribute streams, uploaded into dedicated persistent GPU buffers, and
++// replayed on subsequent frames by content hash. The GPU consumes plain vertex
++// buffers (the path drivers actually optimize); the CPU never re-touches vertex
++// data for geometry whose content is stable.
++
++static bool native_geom_cache_enabled() noexcept {
++  static const bool enabled = [] {
++    const char* value = std::getenv("DUSKLIGHT_GX_GEOM_CACHE");
++    return value == nullptr || value[0] == '\0' || value[0] != '0';
++  }();
++  return enabled;
++}
++
++struct NativeBatchKey {
++  u64 fifoHash = 0;
++  u64 metaHash = 0;
++  u32 fifoBytes = 0;
++
++  bool operator==(const NativeBatchKey& rhs) const noexcept {
++    return fifoHash == rhs.fifoHash && metaHash == rhs.metaHash && fifoBytes == rhs.fifoBytes;
++  }
++};
++
++struct NativeBatchKeyHash {
++  size_t operator()(const NativeBatchKey& key) const noexcept {
++    return static_cast<size_t>(key.fifoHash ^ (key.metaHash * 0x9e3779b97f4a7c15ull) ^ key.fifoBytes);
++  }
++};
++
++struct NativeBatchEntry {
++  gfx::Range vertRange;
++  gfx::Range idxRange;
++  u32 indexCount = 0;
++};
++
++static absl::flat_hash_map<NativeBatchKey, NativeBatchEntry, NativeBatchKeyHash> s_nativeGeomCache;
++// Keys seen but not yet cached, mapped to the frame they were last seen in. A batch is
++// only promoted to the persistent cache once its exact content recurs across frames,
++// which keeps single-shot and per-frame-animated geometry from polluting the cache.
++static absl::flat_hash_map<NativeBatchKey, u32, NativeBatchKeyHash> s_nativeGeomSeen;
++
++void on_native_geometry_cache_reset() noexcept {
++  s_nativeGeomCache.clear();
++  s_nativeGeomSeen.clear();
++}
++
++// Content hash of an attribute array, memoized per (pointer, frame, invalidate gen).
++// Frame-scoped so arrays the game rewrites in place between frames (CPU envelope
++// skinning writes deformed positions into the same buffers) are re-hashed each frame;
++// GXInvalidateVtxCache handles rewrites within a frame.
++struct ArrayContentHashMemo {
++  u32 frame = 0;
++  u32 invalGen = 0;
++  u32 size = 0;
++  u64 hash = 0;
++};
++static absl::flat_hash_map<const void*, ArrayContentHashMemo> s_arrayContentHashMemo;
++
++static u64 native_array_content_hash(const AttrArray& array) {
++  if (s_arrayContentHashMemo.size() > 1024) UNLIKELY {
++    s_arrayContentHashMemo.clear();
++  }
++  const u32 frame = gfx::current_frame();
++  auto [it, inserted] = s_arrayContentHashMemo.try_emplace(array.data);
++  auto& memo = it->second;
++  if (inserted || memo.frame != frame || memo.invalGen != s_gxArrayInvalidateGen || memo.size != array.size) {
++    memo.frame = frame;
++    memo.invalGen = s_gxArrayInvalidateGen;
++    memo.size = array.size;
++    memo.hash = portmaster_hash_bytes(static_cast<const u8*>(array.data), array.size);
++  }
++  return memo.hash;
++}
++
++static ByteBuffer s_nativeExpandVtxBuf;
++static ByteBuffer s_nativeExpandIdxBuf;
++static ShaderConfig s_nativeRunConfig;
++
++// Fold the decode-relevant state (vertex descriptor, attribute formats, array
++// identity + per-frame content hashes) into a hasher. Two draws with equal FIFO
++// bytes and equal meta hash expand to identical native vertex data.
++static void native_geom_hash_layout(Hasher& metaHasher, GXVtxFmt fmt) {
++  const auto& vtxFmt = g_gxState.vtxFmts[fmt];
++  for (int i = GX_VA_PNMTXIDX; i <= GX_VA_TEX7; ++i) {
++    const u8 type = static_cast<u8>(g_gxState.vtxDesc[i]);
++    metaHasher.update(type);
++    if (type == GX_NONE) {
++      continue;
++    }
++    metaHasher.update(vtxFmt.attrs[i]);
++    if (type == GX_INDEX8 || type == GX_INDEX16) {
++      const auto& array = g_gxState.arrays[i];
++      metaHasher.update(array.stride);
++      metaHasher.update(static_cast<u8>(array.le ? 1 : 0));
++      metaHasher.update(native_array_content_hash(array));
++    }
++  }
++}
++
++// Promote expanded geometry into the persistent cache once its exact content has been
++// seen in a previous frame. Returns true (with ranges set) when this draw can replay
++// from the cache; false means the caller should push into the per-frame ring.
++static bool native_geom_try_cache(const NativeBatchKey& key, const ByteBuffer& vtxBytes, const u8* idxData,
++                                  size_t idxBytes, u32 numIndices, gfx::Range& vertRange, gfx::Range& idxRange) {
++  if (vtxBytes.size() < 1024) {
++    return false;
++  }
++  const u32 frame = gfx::current_frame();
++  auto [seenIt, inserted] = s_nativeGeomSeen.emplace(key, frame);
++  bool cached = false;
++  if (!inserted && seenIt->second != frame) {
++    auto [cachedVtx, vtxOk] = gfx::push_native_cached_verts(vtxBytes.data(), vtxBytes.size());
++    gfx::Range cachedIdx{};
++    bool idxOk = true;
++    if (idxData != nullptr && idxBytes > 0) {
++      const auto pushed = gfx::push_native_cached_indices(idxData, idxBytes);
++      cachedIdx = pushed.first;
++      idxOk = pushed.second;
++    }
++    if (vtxOk && idxOk) {
++      vertRange = cachedVtx;
++      idxRange = cachedIdx;
++      cached = true;
++      s_nativeGeomCache.emplace(key,
++                                NativeBatchEntry{.vertRange = vertRange, .idxRange = idxRange, .indexCount = numIndices});
++      s_nativeGeomSeen.erase(seenIt);
++      ++s_portmasterTimingStats.batchCacheUploads;
++      s_portmasterTimingStats.batchCacheVertexBytes += vtxBytes.size();
++      s_portmasterTimingStats.batchCacheIndexBytes += idxBytes;
++    } else {
++      ++s_portmasterTimingStats.batchCacheFull;
++      gfx::request_native_geometry_cache_reset();
++    }
++  } else if (!inserted) {
++    seenIt->second = frame;
++  }
++  if (s_nativeGeomSeen.size() > 16384) UNLIKELY {
++    s_nativeGeomSeen.clear();
++  }
++  return cached;
++}
++
++static void native_geom_log_decline(const char* reason, GXPrimitive prim, GXVtxFmt fmt, u32 vtxSize, u16 vtxCount,
++                                    int attr = -1) {
++  if (portmaster_gx_debug_log_allowed()) {
++    Log.info("PortMaster GX native path declined ({} attr={}): prim={} fmt={} fifoStride={} vtxCount={}", reason, attr,
++             static_cast<u32>(prim), static_cast<u32>(fmt), vtxSize, vtxCount);
++  }
++}
++
++// Handle a draw command (and any immediately following identical draw commands — no
++// state changes are possible between back-to-back draws) via the native vertex path.
++// Returns false when the primitive/format cannot take the native path; the caller
++// falls back to software fetch.
++static bool handle_native_draw_run(u8 cmd, GXPrimitive prim, GXVtxFmt fmt, const u8* data, u32& pos, u32 size,
++                                   bool bigEndian, u16 vtxCount, u32 vtxSize) {
++  switch (prim) {
++  case GX_QUADS:
++  case GX_TRIANGLES:
++  case GX_TRIANGLESTRIP:
++  case GX_TRIANGLEFAN:
++    break;
++  default:
++    // Lines/points expand per-instance in the vertex shader, which requires random
++    // access to vertex data (software fetch).
++    native_geom_log_decline("prim", prim, fmt, vtxSize, vtxCount);
++    return false;
++  }
++  if (vtxSize == 0 || vtxCount == 0) {
++    native_geom_log_decline("empty", prim, fmt, vtxSize, vtxCount);
++    return false;
++  }
++  if (!build_portmaster_native_shader_config(fmt, s_nativeRunConfig)) {
++    native_geom_log_decline("shader-config", prim, fmt, vtxSize, vtxCount);
++    return false;
++  }
++  // Expansion dereferences every indexed attribute's array.
++  for (int i = GX_VA_PNMTXIDX; i <= GX_VA_TEX7; ++i) {
++    const auto type = g_gxState.vtxDesc[i];
++    if ((type == GX_INDEX8 || type == GX_INDEX16) && g_gxState.arrays[i].data == nullptr) {
++      native_geom_log_decline("missing-array", prim, fmt, vtxSize, vtxCount, i);
++      return false;
++    }
++  }
++
++  // Scan the run of back-to-back identical draw commands.
++  static std::vector<u16> segCounts;
++  static std::vector<u32> segOffsets;
++  segCounts.clear();
++  segOffsets.clear();
++  segCounts.push_back(vtxCount);
++  segOffsets.push_back(pos);
++  u32 batchVtxCount = vtxCount;
++  u32 scan = pos + vtxCount * vtxSize;
++  const u16 minVtx = prim == GX_QUADS ? 4 : 3;
++  while (scan + 3 <= size && data[scan] == cmd) {
++    const u16 nextVtxCount = read_u16(data + scan + 1, bigEndian);
++    if (nextVtxCount < minVtx || batchVtxCount + nextVtxCount >= 0xffffu) {
++      break;
++    }
++    const u32 nextVtxBytes = static_cast<u32>(nextVtxCount) * vtxSize;
++    if (scan + 3 + nextVtxBytes > size) {
++      break;
++    }
++    segCounts.push_back(nextVtxCount);
++    segOffsets.push_back(scan + 3);
++    batchVtxCount += nextVtxCount;
++    scan += 3 + nextVtxBytes;
++  }
++  const u32 extraFifoBytes = batchVtxCount * vtxSize - vtxCount * vtxSize;
++  if (extraFifoBytes > 0) {
++    portmaster_note_timing_fifo(extraFifoBytes);
++  }
++
++  const bool cacheEnabled = native_geom_cache_enabled();
++  NativeBatchKey key{};
++  if (cacheEnabled) {
++    // Key the run by its exact content: FIFO bytes, decode layout, and the contents of
++    // every referenced attribute array (memoized per frame). Identical content on a
++    // later frame ⇒ identical expanded geometry.
++    Hasher fifoHasher;
++    for (size_t s = 0; s < segCounts.size(); ++s) {
++      fifoHasher.update(data + segOffsets[s], static_cast<size_t>(segCounts[s]) * vtxSize);
++    }
++    Hasher metaHasher;
++    metaHasher.update(static_cast<u8>(prim));
++    metaHasher.update(static_cast<u8>(fmt));
++    metaHasher.update(vtxSize);
++    native_geom_hash_layout(metaHasher, fmt);
++    metaHasher.update(segCounts.data(), segCounts.size() * sizeof(u16));
++    key = NativeBatchKey{
++        .fifoHash = fifoHasher.digest(),
++        .metaHash = metaHasher.digest(),
++        .fifoBytes = batchVtxCount * vtxSize,
++    };
++
++    if (const auto it = s_nativeGeomCache.find(key); it != s_nativeGeomCache.end()) {
++      ++s_portmasterTimingStats.batchCacheHits;
++      portmaster_note_layout_stat(prim, fmt, vtxSize, static_cast<u16>(batchVtxCount), 0,
++                                  PortmasterExpandPath::Generic);
++      pos = scan;
++      handle_draw_unmerged(prim, fmt, static_cast<u16>(batchVtxCount), it->second.vertRange, false, &s_nativeRunConfig,
++                           false, it->second.idxRange, it->second.indexCount, true);
++      return true;
++    }
++    ++s_portmasterTimingStats.batchCacheMisses;
++  }
++
++  // Expand the whole run into flat native vertex attributes.
++  s_nativeExpandVtxBuf.clear();
++  s_nativeExpandVtxBuf.reserve_extra(static_cast<size_t>(batchVtxCount) * s_nativeRunConfig.vtxStride);
++  for (size_t s = 0; s < segCounts.size(); ++s) {
++    expand_portmaster_generic_segment(fmt, data, segOffsets[s], segCounts[s], vtxSize, bigEndian,
++                                      s_nativeExpandVtxBuf);
++  }
++
++  // Index topology for the run.
++  s_nativeExpandIdxBuf.clear();
++  const bool useStripTopology = prim == GX_TRIANGLESTRIP && portmaster_strip_topology_enabled();
++  u32 numIndices = 0;
++  bool indexed = true;
++  if (useStripTopology) {
++    numIndices = build_triangle_strip_batch_topology_indices(s_nativeExpandIdxBuf, segCounts);
++  } else if (prim == GX_TRIANGLES && portmaster_nonindexed_triangles_enabled()) {
++    indexed = false;
++    numIndices = batchVtxCount;
++    portmaster_note_noindex_triangle_draw(static_cast<u16>(batchVtxCount));
++  } else {
++    u16 segStart = 0;
++    for (const u16 count : segCounts) {
++      numIndices += prepare_idx_buffer(s_nativeExpandIdxBuf, prim, segStart, count);
++      segStart = static_cast<u16>(segStart + count);
++    }
++  }
++  if (indexed) {
++    portmaster_note_indexed_primitive_draw(s_nativeExpandIdxBuf.size());
++  }
++
++  portmaster_note_timing_cpu_generic(s_nativeExpandVtxBuf.size());
++  portmaster_note_layout_stat(prim, fmt, vtxSize, static_cast<u16>(batchVtxCount), s_nativeExpandVtxBuf.size(),
++                              PortmasterExpandPath::Generic);
++
++  // Promote to the persistent cache only once identical content has been seen in a
++  // previous frame; per-frame ring otherwise.
++  gfx::Range vertRange{};
++  gfx::Range idxRange{};
++  const bool cached =
++      cacheEnabled && native_geom_try_cache(key, s_nativeExpandVtxBuf, indexed ? s_nativeExpandIdxBuf.data() : nullptr,
++                                            indexed ? s_nativeExpandIdxBuf.size() : 0, numIndices, vertRange, idxRange);
++  if (!cached) {
++    vertRange = gfx::push_verts(s_nativeExpandVtxBuf.data(), s_nativeExpandVtxBuf.size());
++    if (indexed) {
++      idxRange = gfx::push_indices(s_nativeExpandIdxBuf.data(), s_nativeExpandIdxBuf.size());
++    }
++  }
++
++  pos = scan;
++  handle_draw_unmerged(prim, fmt, static_cast<u16>(batchVtxCount), vertRange, false, &s_nativeRunConfig, false,
++                       idxRange, numIndices, cached);
++  return true;
++}
++
++// GX_AURORA_DRAW_INDEXED: the display-list optimizer pre-deduplicates vertices and
++// supplies its own triangle-list index buffer. Expand the FIFO vertices to native
++// attributes and pass the indices through; cached like draw runs. `pos` points at the
++// index data on entry and is advanced past indices + vertices on success.
++static bool handle_native_draw_indexed(GXPrimitive prim, GXVtxFmt fmt, const u8* data, u32& pos, bool bigEndian,
++                                       u16 vtxCount, u32 vtxSize, u32 indexCount) {
++  if (prim != GX_TRIANGLES) {
++    native_geom_log_decline("indexed-prim", prim, fmt, vtxSize, vtxCount);
++    return false;
++  }
++  if (vtxSize == 0 || vtxCount == 0 || indexCount == 0) {
++    native_geom_log_decline("indexed-empty", prim, fmt, vtxSize, vtxCount);
++    return false;
++  }
++  if (!build_portmaster_native_shader_config(fmt, s_nativeRunConfig)) {
++    native_geom_log_decline("indexed-shader-config", prim, fmt, vtxSize, vtxCount);
++    return false;
++  }
++  for (int i = GX_VA_PNMTXIDX; i <= GX_VA_TEX7; ++i) {
++    const auto type = g_gxState.vtxDesc[i];
++    if ((type == GX_INDEX8 || type == GX_INDEX16) && g_gxState.arrays[i].data == nullptr) {
++      native_geom_log_decline("indexed-missing-array", prim, fmt, vtxSize, vtxCount, i);
++      return false;
++    }
++  }
++
++  const u32 indexBytes = indexCount * sizeof(u16);
++  const u8* idxData = data + pos;
++  const u32 vtxPos = pos + indexBytes;
++  const u32 totalVtxBytes = static_cast<u32>(vtxCount) * vtxSize;
++
++  const bool cacheEnabled = native_geom_cache_enabled();
++  NativeBatchKey key{};
++  if (cacheEnabled) {
++    Hasher fifoHasher;
++    fifoHasher.update(data + vtxPos, totalVtxBytes);
++    Hasher metaHasher;
++    metaHasher.update(static_cast<u8>(prim));
++    metaHasher.update(static_cast<u8>(fmt));
++    metaHasher.update(vtxSize);
++    native_geom_hash_layout(metaHasher, fmt);
++    metaHasher.update(idxData, indexBytes);
++    key = NativeBatchKey{
++        .fifoHash = fifoHasher.digest(),
++        .metaHash = metaHasher.digest(),
++        .fifoBytes = totalVtxBytes,
++    };
++
++    if (const auto it = s_nativeGeomCache.find(key); it != s_nativeGeomCache.end()) {
++      ++s_portmasterTimingStats.batchCacheHits;
++      portmaster_note_layout_stat(prim, fmt, vtxSize, vtxCount, 0, PortmasterExpandPath::Generic);
++      pos = vtxPos + totalVtxBytes;
++      handle_draw_unmerged(prim, fmt, vtxCount, it->second.vertRange, false, &s_nativeRunConfig, false,
++                           it->second.idxRange, it->second.indexCount, true);
++      return true;
++    }
++    ++s_portmasterTimingStats.batchCacheMisses;
++  }
++
++  s_nativeExpandVtxBuf.clear();
++  s_nativeExpandVtxBuf.reserve_extra(static_cast<size_t>(vtxCount) * s_nativeRunConfig.vtxStride);
++  expand_portmaster_generic_segment(fmt, data, vtxPos, vtxCount, vtxSize, bigEndian, s_nativeExpandVtxBuf);
++
++  portmaster_note_timing_cpu_generic(s_nativeExpandVtxBuf.size());
++  portmaster_note_layout_stat(prim, fmt, vtxSize, vtxCount, s_nativeExpandVtxBuf.size(),
++                              PortmasterExpandPath::Generic);
++
++  gfx::Range vertRange{};
++  gfx::Range idxRange{};
++  const bool cached =
++      cacheEnabled && native_geom_try_cache(key, s_nativeExpandVtxBuf, idxData, indexBytes, indexCount, vertRange,
++                                            idxRange);
++  if (!cached) {
++    vertRange = gfx::push_verts(s_nativeExpandVtxBuf.data(), s_nativeExpandVtxBuf.size());
++    idxRange = gfx::push_indices(idxData, indexBytes);
++  }
++
++  pos = vtxPos + totalVtxBytes;
++  handle_draw_unmerged(prim, fmt, vtxCount, vertRange, false, &s_nativeRunConfig, false, idxRange, indexCount, cached);
++  return true;
++}
++
++static bool portmaster_gx_dump_skin_enabled() {
++  static const bool enabled = std::getenv("DUSKLIGHT_GX_DUMP_SKIN") != nullptr;
++  return enabled;
++}
++
++// Max detailed (per-vertex) blocks emitted per captured frame; the compact
++// one-line-per-draw summary is always emitted for the whole frame.
++static u32 portmaster_gx_dump_burst() {
++  static const u32 n = [] {
++    const char* v = std::getenv("DUSKLIGHT_GX_DUMP_SKIN");
++    const long x = (v != nullptr && v[0] != '\0') ? std::strtol(v, nullptr, 10) : 0;
++    return x > 0 ? static_cast<u32>(x) : 96u;
++  }();
++  return n;
++}
++
++// SIGUSR1 arms a detailed dump of the next burst of draws. The handler only
++// publishes a flag (async-signal-safe); the draw path expands it to the burst.
++static std::atomic<bool> s_dumpArmRequested{false};
++static void portmaster_dump_arm_handler(int) { s_dumpArmRequested.store(true, std::memory_order_relaxed); }
++
++// Debug diagnostic for the "porcupine" character bug. Two mechanisms:
++//   1. Continuous CENSUS (printed every 4096 draws) that reveals the skinning
++//      MODEL actually in use — per-vertex PNMTXIDX skinning (a matrix palette
++//      indexed per vertex) vs. uniform skinning (one matrix per draw in
++//      g_gxState.currentPnMtx). This is the thing we currently don't know.
++//   2. SIGUSR1-armed DETAIL: navigate to the exact porcupine frame, send
++//      SIGUSR1 (or press ENTER under run-dusklight.sh DUMP mode), and the next
++//      `burst` draws are reconstructed on the CPU:
++//        mv   = vec4(pos,1) * pnMtx[slot].pos      (slot = per-vertex or current)
++//        clip = vec4(mv,1)  * proj
++//      reporting the NDC bounding box. If a draw is coherent on the CPU but the
++//      GPU renders a porcupine -> GPU/shader/upload bug; if it already explodes
++//      on the CPU -> the matrix in pnMtx[slot] is wrong (bone/LOAD_INDX path).
++// Gated by DUSKLIGHT_GX_DUMP_SKIN (value = burst size, default 96).
++static void portmaster_dump_skinned_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, u32 vtxSize, const u8* data,
++                                         u32 pos, bool bigEndian) {
++  if (!portmaster_gx_dump_skin_enabled()) {
++    return;
++  }
++  static const bool installed = [] {
++    std::signal(SIGUSR1, portmaster_dump_arm_handler);
++    Log.info("[skindump] enabled — send SIGUSR1 (or ENTER under run-dusklight.sh) to dump the next full frame");
++    return true;
++  }();
++  (void)installed;
++
++  // The FIFO command stream is processed on a single thread, so these are plain
++  // statics; only the arm request crosses from the signal handler (atomic).
++  static u64 cTotal = 0, cPerVtx = 0, cMultiSlot = 0, cUniform = 0, cExplode = 0, cNextCensus = 4096;
++  ++cTotal;
++
++  // Per-frame draw index (reset each frame) so a draw can be located in a frame.
++  const u32 curFrame = gfx::current_frame();
++  static u32 lastFrame = UINT32_MAX;
++  static u32 frameDrawIdx = 0;
++  if (curFrame != lastFrame) {
++    lastFrame = curFrame;
++    frameDrawIdx = 0;
++  } else {
++    ++frameDrawIdx;
++  }
++
++  // Arm (SIGUSR1): capture the NEXT full frame after the request arrives, so a
++  // mid-frame character pass is caught regardless of when the signal lands.
++  static bool armed = false;
++  static u32 armAtFrame = UINT32_MAX;
++  static u32 captureFrame = UINT32_MAX;
++  static u32 detailBudget = 0;
++  static std::FILE* ndcFile = nullptr; // optional per-vertex NDC scatter (DUSKLIGHT_GX_DUMP_NDC)
++  if (s_dumpArmRequested.exchange(false, std::memory_order_relaxed)) {
++    armed = true;
++    armAtFrame = curFrame;
++    captureFrame = UINT32_MAX;
++    Log.info("[skindump] ARM — dumping the next full frame (current={})", curFrame);
++  }
++  bool doDump = false;
++  if (armed) {
++    if (captureFrame == UINT32_MAX && curFrame != armAtFrame) {
++      captureFrame = curFrame;
++      detailBudget = portmaster_gx_dump_burst();
++      Log.info("[skindump] ==== capturing frame {} ====", captureFrame);
++      if (const char* ndcPath = std::getenv("DUSKLIGHT_GX_DUMP_NDC")) {
++        ndcFile = std::fopen(ndcPath, "w");
++        if (ndcFile != nullptr) {
++          std::fprintf(ndcFile, "draw,prim,tex,vx,vy\n");
++          Log.info("[skindump] writing per-vertex NDC scatter to {}", ndcPath);
++        }
++      }
++    }
++    if (captureFrame != UINT32_MAX) {
++      if (curFrame == captureFrame) {
++        doDump = true;
++      } else {
++        armed = false;
++        captureFrame = UINT32_MAX;
++        if (ndcFile != nullptr) {
++          std::fclose(ndcFile);
++          ndcFile = nullptr;
++        }
++        Log.info("[skindump] ==== frame capture complete ====");
++      }
++    }
++  }
++
++  const auto& vtxFmt = g_gxState.vtxFmts[fmt];
++  const bool perVtxSkin = g_gxState.vtxDesc[GX_VA_PNMTXIDX] == GX_DIRECT;
++
++  // Walk the FIFO vertex layout: record each attr's byte offset + the POS attr.
++  std::string desc;
++  u32 srcOffset = 0;
++  u32 pnmtxOffset = 0;
++  u32 posOffset = 0;
++  GXAttrType posType = GX_NONE;
++  const VtxAttrFmt* posFmt = nullptr;
++  bool hasTex = false, hasClr = false;
++  for (int i = GX_VA_PNMTXIDX; i <= GX_VA_TEX7; ++i) {
++    const auto attr = static_cast<GXAttr>(i);
++    const auto type = g_gxState.vtxDesc[i];
++    if (type == GX_NONE) {
++      continue;
++    }
++    const auto& attrFmt = vtxFmt.attrs[i];
++    const u8 directSize = comp_type_size(attr, attrFmt.type) * comp_cnt_count(attr, attrFmt.cnt);
++    const u8 consumedSize = type == GX_DIRECT ? directSize : (type == GX_INDEX8 ? 1 : 2);
++    const char* typeName = type == GX_DIRECT ? "DIRECT" : (type == GX_INDEX8 ? "IDX8" : "IDX16");
++    desc += fmt::format(" [attr{}@{} {} sz{}]", i, srcOffset, typeName, consumedSize);
++    if (attr == GX_VA_PNMTXIDX) {
++      pnmtxOffset = srcOffset;
++    } else if (attr == GX_VA_POS) {
++      posOffset = srcOffset;
++      posType = type;
++      posFmt = &attrFmt;
++    }
++    if (attr >= GX_VA_TEX0 && attr <= GX_VA_TEX7) {
++      hasTex = true;
++    }
++    if (attr == GX_VA_CLR0 || attr == GX_VA_CLR1) {
++      hasClr = true;
++    }
++    srcOffset += consumedSize;
++  }
++
++  auto vtx_slot = [&](u16 v) -> u32 {
++    return perVtxSkin ? (*(data + pos + v * vtxSize + pnmtxOffset) / 3u) : g_gxState.currentPnMtx;
++  };
++  auto fetch_pos = [&](u16 v, float out3[3]) -> bool {
++    if (posType == GX_NONE || posFmt == nullptr) {
++      return false;
++    }
++    const u8* attrSrc = data + pos + v * vtxSize + posOffset;
++    bool attrBig = bigEndian;
++    if (posType == GX_INDEX8 || posType == GX_INDEX16) {
++      const u16 idx = posType == GX_INDEX8 ? attrSrc[0] : read_u16(attrSrc, bigEndian);
++      const auto& array = g_gxState.arrays[GX_VA_POS];
++      if (array.data == nullptr) {
++        return false;
++      }
++      attrSrc = static_cast<const u8*>(array.data) + static_cast<u32>(idx) * array.stride;
++      attrBig = !array.le;
++    }
++    const u8 compSize = comp_type_size(GX_VA_POS, posFmt->type);
++    const u8 count = comp_cnt_count(GX_VA_POS, posFmt->cnt);
++    for (u8 c = 0; c < 3; ++c) {
++      out3[c] = c < count ? read_component_as_float(attrSrc + c * compSize, posFmt->type, posFmt->frac, attrBig) : 0.f;
++    }
++    return true;
++  };
++  const auto& proj = g_gxState.proj;
++  auto transform = [&](u32 slot, const float p[3], float clip[4]) {
++    const auto& M = g_gxState.pnMtx[slot < MaxPnMtx ? slot : 0].pos;
++    const aurora::Vec4<float>* rows = &M.m0;
++    const float p4[4] = {p[0], p[1], p[2], 1.f};
++    float mv[4] = {0.f, 0.f, 0.f, 1.f};
++    for (int r = 0; r < 3; ++r) {
++      mv[r] = rows[r][0] * p4[0] + rows[r][1] * p4[1] + rows[r][2] * p4[2] + rows[r][3] * p4[3];
++    }
++    const aurora::Vec4<float>* pr = &proj.m0;
++    for (int c = 0; c < 4; ++c) {
++      clip[c] = pr[c][0] * mv[0] + pr[c][1] * mv[1] + pr[c][2] * mv[2] + pr[c][3] * mv[3];
++    }
++  };
++
++  struct Stats {
++    float minx = 1e30f, maxx = -1e30f, miny = 1e30f, maxy = -1e30f, sumx = 0.f, sumy = 0.f;
++    u32 valid = 0, behind = 0, off = 0, onscreen = 0;
++    float diag() const { return valid ? (maxx - minx) + (maxy - miny) : 0.f; }
++    float cx() const { return valid ? sumx / static_cast<float>(valid) : 0.f; }
++    float cy() const { return valid ? sumy / static_cast<float>(valid) : 0.f; }
++  };
++  auto accum = [](Stats& st, const float clip[4]) {
++    if (clip[3] <= 1e-6f) {
++      ++st.behind;
++      return;
++    }
++    const float nx = clip[0] / clip[3];
++    const float ny = clip[1] / clip[3];
++    ++st.valid;
++    st.sumx += nx;
++    st.sumy += ny;
++    if (std::abs(nx) < 1.0f && std::abs(ny) < 1.0f) {
++      ++st.onscreen;
++    }
++    if (std::abs(nx) > 1.3f || std::abs(ny) > 1.3f) {
++      ++st.off;
++    }
++    st.minx = std::min(st.minx, nx);
++    st.maxx = std::max(st.maxx, nx);
++    st.miny = std::min(st.miny, ny);
++    st.maxy = std::max(st.maxy, ny);
++  };
++
++  // --- census: cheap sample of up to 24 verts on the actual slot ---
++  bool multiSlot = false;
++  if (perVtxSkin) {
++    ++cPerVtx;
++    const u16 checkN = std::min<u16>(vtxCount, 32);
++    const u32 first = checkN > 0 ? vtx_slot(0) : 0;
++    for (u16 v = 1; v < checkN; ++v) {
++      if (vtx_slot(v) != first) {
++        multiSlot = true;
++        break;
++      }
++    }
++    if (multiSlot) {
++      ++cMultiSlot;
++    }
++  } else {
++    ++cUniform;
++  }
++  Stats sample;
++  const u16 sampleN = std::min<u16>(vtxCount, 64);
++  float connSum = 0.f;
++  u32 connN = 0;
++  float prevNx = 0.f, prevNy = 0.f;
++  bool havePrev = false;
++  for (u16 v = 0; v < sampleN; ++v) {
++    float p[3];
++    if (!fetch_pos(v, p)) {
++      havePrev = false;
++      continue;
++    }
++    float clip[4];
++    transform(vtx_slot(v), p, clip);
++    accum(sample, clip);
++    if (clip[3] > 1e-6f) {
++      const float nx = clip[0] / clip[3], ny = clip[1] / clip[3];
++      if (havePrev) {
++        connSum += std::hypot(nx - prevNx, ny - prevNy);
++        ++connN;
++      }
++      prevNx = nx;
++      prevNy = ny;
++      havePrev = true;
++    } else {
++      havePrev = false;
++    }
++  }
++  const float diag = sample.diag();
++  // Mean NDC distance between consecutive (in draw order) vertices. For a real
++  // strip/list this is tiny; if the per-vertex data is pulled in scrambled order
++  // it is large -> the "porcupine"/sliver connectivity. The bbox/diag metric
++  // MISSES this (the vertex cloud stays coherent), which is why it must be here.
++  const float conn = connN ? connSum / static_cast<float>(connN) : 0.f;
++  const bool exploding = sample.valid >= 3 && sample.onscreen >= 1 && diag > 4.0f;
++  const bool scrambled = sample.valid >= 8 && conn > 0.08f;
++  if (exploding) {
++    ++cExplode;
++  }
++
++  if (cTotal >= cNextCensus) {
++    Log.info("[skindump census] draws={} perVtxSkin={} (multiSlot={}) uniformMtx={} cpuExplode={}", cTotal, cPerVtx,
++             cMultiSlot, cUniform, cExplode);
++    cNextCensus += 4096;
++  }
++
++  // Continuous, timing-independent auto-capture: whenever an INDEXED-position
++  // draw shows scrambled connectivity (consecutive strip verts land far apart),
++  // run the position-index offset scan. This does NOT depend on SIGUSR1/frame
++  // capture, so it catches the character's shredding strips whenever they render
++  // (even if the scene only re-renders on some frames). Bounded globally.
++  const bool indexedPos = (posType == GX_INDEX16 || posType == GX_INDEX8);
++  // Scan scrambled draws, and also any indexed draw whose POS index sits at an
++  // ODD byte offset (the horse.rdc shredding pattern) even if the CPU decode
++  // looks coherent — that isolates a GPU-only unaligned-read failure.
++  const bool oddPosOffset = indexedPos && (posOffset & 1u) != 0u && sample.valid >= 8;
++  static u32 autoScanBudget = 24;
++  static bool autoScanNoted = false;
++  if ((scrambled || oddPosOffset) && indexedPos && posFmt != nullptr && autoScanBudget > 0) {
++    if (!autoScanNoted) {
++      autoScanNoted = true;
++      Log.info("[skindump] first scrambled INDEXED draw seen — running offset scans (budget 24)");
++    }
++    --autoScanBudget;
++    const auto& parr = g_gxState.arrays[GX_VA_POS];
++    const u8 compSize = comp_type_size(GX_VA_POS, posFmt->type);
++    const u8 count = comp_cnt_count(GX_VA_POS, posFmt->cnt);
++    const bool abig = !parr.le;
++    const u8 idxSz = posType == GX_INDEX8 ? 1 : 2;
++    Log.info("=== AUTO-SCAN scrambled INDEX draw frame={} #{} prim={} vtx={} stride={} conn={:.3f} shaderPosOffset={} "
++             "posArr(stride={} le={} size={}) ===",
++             curFrame, frameDrawIdx, static_cast<u32>(prim), vtxCount, vtxSize, conn, posOffset, parr.stride, parr.le,
++             parr.size);
++    Log.info("    layout:{}", desc);
++    if (parr.data != nullptr) {
++      auto pos_at = [&](u16 v, u32 io, float o3[3]) -> bool {
++        const u8* src = data + pos + v * vtxSize + io;
++        const u32 idx = posType == GX_INDEX8 ? src[0] : ((static_cast<u32>(src[0]) << 8) | src[1]);
++        const u32 aoff = idx * parr.stride;
++        if (aoff + compSize * count > parr.size) {
++          return false;
++        }
++        const u8* pp = static_cast<const u8*>(parr.data) + aoff;
++        for (u8 c = 0; c < 3; ++c) {
++          o3[c] = c < count ? read_component_as_float(pp + c * compSize, posFmt->type, posFmt->frac, abig) : 0.f;
++        }
++        return true;
++      };
++      for (u32 io = 0; io + idxSz <= vtxSize; ++io) {
++        float ps = 0.f, px = 0.f, py = 0.f;
++        bool hp = false;
++        u32 n = 0;
++        for (u16 v = 0; v < std::min<u16>(vtxCount, 64); ++v) {
++          float p[3];
++          if (!pos_at(v, io, p)) {
++            hp = false;
++            continue;
++          }
++          float clip[4];
++          transform(vtx_slot(v), p, clip);
++          if (clip[3] <= 1e-6f) {
++            hp = false;
++            continue;
++          }
++          const float nx = clip[0] / clip[3], ny = clip[1] / clip[3];
++          if (hp) {
++            ps += std::hypot(nx - px, ny - py);
++            ++n;
++          }
++          px = nx;
++          py = ny;
++          hp = true;
++        }
++        Log.info("      posidx@+{}: meanConsecNDC={:.4f}{}", io, n ? ps / static_cast<float>(n) : 9.99f,
++                 io == posOffset ? "  <== shader reads here" : "");
++      }
++    }
++  }
++
++  if (!doDump) {
++    return;
++  }
++
++  // One compact line per draw in the captured frame: enough to locate the
++  // character (matrix translation + screen centroid) and spot displaced draws.
++  const u32 slot0 = vtx_slot(0);
++  const auto& M0 = g_gxState.pnMtx[slot0 < MaxPnMtx ? slot0 : 0].pos;
++  Log.info("#{:<4} prim={} vtx={} stride={} skin={} tex={} clr={} pnmtx={} mtxT=({:.0f},{:.0f},{:.0f}) "
++           "cen=({:.2f},{:.2f}) diag={:.1f} conn={:.3f} on={}/{}{}{}",
++           frameDrawIdx, static_cast<u32>(prim), vtxCount, vtxSize, perVtxSkin ? "PV" : "UN", hasTex ? 'Y' : 'N',
++           hasClr ? 'Y' : 'N', slot0, M0.m0[3], M0.m1[3], M0.m2[3], sample.cx(), sample.cy(), diag, conn,
++           sample.onscreen, sample.valid, exploding ? "  <<EXPLODE" : "", scrambled ? "  <<SCRAMBLED" : "");
++
++  // Every projected vertex of the frame -> CSV, so the CPU's version of the
++  // frame can be rasterized and compared against what's on screen.
++  if (ndcFile != nullptr) {
++    const u16 ndcN = std::min<u16>(vtxCount, 4096);
++    for (u16 v = 0; v < ndcN; ++v) {
++      float p[3];
++      if (!fetch_pos(v, p)) {
++        continue;
++      }
++      float clip[4];
++      transform(vtx_slot(v), p, clip);
++      if (clip[3] > 1e-6f) {
++        std::fprintf(ndcFile, "%u,%u,%d,%.4f,%.4f\n", frameDrawIdx, static_cast<u32>(prim), hasTex ? 1 : 0,
++                     clip[0] / clip[3], clip[1] / clip[3]);
++      }
++    }
++  }
++
++  // Detailed block (bounded per frame) for exploding OR scrambled draws.
++  if (!(exploding || scrambled) || detailBudget == 0) {
++    return;
++  }
++  --detailBudget;
++  Log.info("    layout:{}  conn={:.3f}{}", desc, conn, scrambled ? "  SCRAMBLED-CONNECTIVITY" : "");
++  Log.info("    pnMtx[{}] row0=({:.3f},{:.3f},{:.3f}) row1=({:.3f},{:.3f},{:.3f}) row2=({:.3f},{:.3f},{:.3f}) "
++           "trans=({:.1f},{:.1f},{:.1f})",
++           slot0, M0.m0[0], M0.m0[1], M0.m0[2], M0.m1[0], M0.m1[1], M0.m1[2], M0.m2[0], M0.m2[1], M0.m2[2], M0.m0[3],
++           M0.m1[3], M0.m2[3]);
++
++  // Ground-truth offset scan: POS is indexed via a u16 in the FIFO vertex. If the
++  // shader reads that index from the wrong byte offset, consecutive strip verts
++  // pull far-apart positions -> slivers. Decode the index at EVERY byte offset,
++  // look the position up in g_gxState.arrays[POS] (the game's real array), and
++  // report mean consecutive-vertex NDC distance. The SMALLEST is where the real
++  // position index lives; compare it to posOffset (what the shader/config uses).
++  if ((posType == GX_INDEX16 || posType == GX_INDEX8) && posFmt != nullptr) {
++    const auto& parr = g_gxState.arrays[GX_VA_POS];
++    const u8 compSize = comp_type_size(GX_VA_POS, posFmt->type);
++    const u8 count = comp_cnt_count(GX_VA_POS, posFmt->cnt);
++    const bool abig = !parr.le;
++    Log.info("    POS array: present={} stride={} size={} le={} compType={} cnt={} ; shader posOffset={}",
++             parr.data != nullptr, parr.stride, parr.size, parr.le, static_cast<u32>(posFmt->type), count, posOffset);
++    if (parr.data != nullptr) {
++      const u8 idxSz = posType == GX_INDEX8 ? 1 : 2;
++      auto pos_at = [&](u16 v, u32 io, float o3[3]) -> bool {
++        const u8* src = data + pos + v * vtxSize + io;
++        const u32 idx = posType == GX_INDEX8 ? src[0] : ((static_cast<u32>(src[0]) << 8) | src[1]);
++        const u32 aoff = idx * parr.stride;
++        if (aoff + compSize * count > parr.size) {
++          return false;
++        }
++        const u8* pp = static_cast<const u8*>(parr.data) + aoff;
++        for (u8 c = 0; c < 3; ++c) {
++          o3[c] = c < count ? read_component_as_float(pp + c * compSize, posFmt->type, posFmt->frac, abig) : 0.f;
++        }
++        return true;
++      };
++      for (u32 io = 0; io + idxSz <= vtxSize; ++io) {
++        float ps = 0.f, px = 0.f, py = 0.f;
++        bool hp = false;
++        u32 n = 0;
++        for (u16 v = 0; v < std::min<u16>(vtxCount, 64); ++v) {
++          float p[3];
++          if (!pos_at(v, io, p)) {
++            hp = false;
++            continue;
++          }
++          float clip[4];
++          transform(vtx_slot(v), p, clip);
++          if (clip[3] <= 1e-6f) {
++            hp = false;
++            continue;
++          }
++          const float nx = clip[0] / clip[3], ny = clip[1] / clip[3];
++          if (hp) {
++            ps += std::hypot(nx - px, ny - py);
++            ++n;
++          }
++          px = nx;
++          py = ny;
++          hp = true;
++        }
++        Log.info("      posidx@+{}: meanConsecNDC={:.4f}{}", io, n ? ps / static_cast<float>(n) : 9.99f,
++                 io == posOffset ? "  <== shader reads here" : "");
++      }
++    }
++  }
++
++  const u16 detailN = std::min<u16>(vtxCount, 8);
++  for (u16 v = 0; v < detailN; ++v) {
++    const u8* fv = data + pos + v * vtxSize;
++    std::string hexb;
++    for (u32 b = 0; b < vtxSize && b < 12; ++b) {
++      hexb += fmt::format("{:02x} ", fv[b]);
++    }
++    float p[3];
++    if (!fetch_pos(v, p)) {
++      Log.info("    v{} raw=[{}] (pos fetch failed)", v, hexb);
++      continue;
++    }
++    float clip[4];
++    transform(vtx_slot(v), p, clip);
++    const float w = clip[3];
++    Log.info("    v{} raw=[{}] pos=({:.1f},{:.1f},{:.1f}) clipw={:.1f} ndc=({:.3f},{:.3f})", v, hexb, p[0], p[1], p[2], w,
++             w > 1e-6f ? clip[0] / w : 0.f, w > 1e-6f ? clip[1] / w : 0.f);
++  }
++}
++
+ static void handle_draw_payload(u8 cmd, const u8* data, u32& pos, u32 size, bool bigEndian, u16 vtxCount) {
+   ZoneScoped;
+   u8 opcode = cmd & CP_OPCODE_MASK;
+@@ -2889,50 +3749,18 @@ static void handle_draw_payload(u8 cmd, const u8* data, u32& pos, u32 size, bool
+     handle_draw_overrun(totalVtxBytes, data, pos, size);
+   }
+ 
+-  const bool portmasterNoVertexStorage = portmaster_no_vertex_storage_mode();
+-  const bool forceTextureVertexFetch = portmasterNoVertexStorage && portmaster_texture_vertex_fetch_mode();
++  portmaster_dump_skinned_draw(prim, fmt, vtxCount, vtxSize, data, pos, bigEndian);
++
++  const GxVertexMode vertexMode = gx_vertex_mode();
++  const bool nativeMode = vertexMode == GxVertexMode::Native;
++  // Fallback for draws the native path can't take: storage buffers where available,
++  // the vertex-data texture on storage-less targets.
++  const bool forceTextureVertexFetch =
++      vertexMode == GxVertexMode::Texture || (nativeMode && portmaster_no_vertex_storage_mode());
+   portmaster_note_timing_fifo(totalVtxBytes);
+-  if (portmasterNoVertexStorage && !forceTextureVertexFetch && can_expand_direct_pos_tex(fmt, vtxSize)) {
+-    if (portmaster_gx_debug_log_allowed()) {
+-      Log.info("PortMaster GX expand DIRECT POS+TEX0 draw: prim={} fmt={} vtxCount={} fifoStride={}",
+-               static_cast<u32>(prim), static_cast<u32>(fmt), vtxCount, vtxSize);
+-    }
+-    auto expanded = expand_direct_pos_tex(fmt, data, pos, vtxCount, bigEndian);
+-    portmaster_note_timing_native(expanded.size());
+-    portmaster_note_layout_stat(prim, fmt, vtxSize, vtxCount, expanded.size(), PortmasterExpandPath::DirectPosTex0);
+-    pos += totalVtxBytes;
+-    const gfx::Range vertRange = gfx::push_verts(expanded.data(), expanded.size());
+-    handle_draw_unmerged(prim, fmt, vtxCount, vertRange, true);
+-    return;
+-  }
+-  if (portmasterNoVertexStorage && !forceTextureVertexFetch && can_expand_direct_pos_color(fmt, vtxSize)) {
+-    if (portmaster_gx_debug_log_allowed()) {
+-      Log.info("PortMaster GX expand DIRECT POS+CLR0 draw: prim={} fmt={} vtxCount={} fifoStride={}",
+-               static_cast<u32>(prim), static_cast<u32>(fmt), vtxCount, vtxSize);
+-    }
+-    auto expanded = expand_direct_pos_color(fmt, data, pos, vtxCount, bigEndian);
+-    portmaster_note_timing_native(expanded.size());
+-    portmaster_note_layout_stat(prim, fmt, vtxSize, vtxCount, expanded.size(), PortmasterExpandPath::DirectPosClr0);
+-    pos += totalVtxBytes;
+-    const gfx::Range vertRange = gfx::push_verts(expanded.data(), expanded.size());
+-    handle_draw_unmerged(prim, fmt, vtxCount, vertRange, true);
+-    return;
+-  }
+ 
+-  if (portmasterNoVertexStorage && !forceTextureVertexFetch) {
+-    if (auto expanded = expand_portmaster_generic_draw(fmt, data, pos, vtxCount, vtxSize, bigEndian)) {
+-      if (portmaster_gx_debug_log_allowed()) {
+-        Log.info("PortMaster GX generic native expand draw: prim={} fmt={} vtxCount={} fifoStride={} nativeStride={} bytes={}",
+-                 static_cast<u32>(prim), static_cast<u32>(fmt), vtxCount, vtxSize, expanded->shaderConfig.vtxStride,
+-                 expanded->vertices.size());
+-      }
+-      portmaster_note_layout_stat(prim, fmt, vtxSize, vtxCount, expanded->vertices.size(), PortmasterExpandPath::Generic);
+-      portmaster_note_timing_cpu_generic(expanded->vertices.size());
+-      pos += totalVtxBytes;
+-      const gfx::Range vertRange = gfx::push_verts(expanded->vertices.data(), expanded->vertices.size());
+-      handle_draw_unmerged(prim, fmt, vtxCount, vertRange, false, &expanded->shaderConfig);
+-      return;
+-    }
++  if (nativeMode && handle_native_draw_run(cmd, prim, fmt, data, pos, size, bigEndian, vtxCount, vtxSize)) {
++    return;
+   }
+ 
+   if (!forceTextureVertexFetch && can_expand_index16_pos_color(fmt, vtxSize)) {
+@@ -3134,6 +3962,13 @@ static void handle_draw_payload(u8 cmd, const u8* data, u32& pos, u32 size, bool
+     handle_draw_unmerged(prim, fmt, vtxCount, vertRange, false, nullptr, forceTextureVertexFetch);
+     return;
+   }
++  if (lastDraw->nativeVertexFetch || lastDraw->cachedGeometry) UNLIKELY {
++    // Never merge raw FIFO bytes into a native-fetch draw: its pipeline would
++    // misinterpret them as expanded attributes.
++    ++s_portmasterTimingStats.mergeBlockedTextureMode;
++    handle_draw_unmerged(prim, fmt, vtxCount, vertRange, false, nullptr, forceTextureVertexFetch);
++    return;
++  }
+   if (lastDraw->textureVertexFetch != forceTextureVertexFetch) UNLIKELY {
+     ++s_portmasterTimingStats.mergeBlockedTextureMode;
+     handle_draw_unmerged(prim, fmt, vtxCount, vertRange, false, nullptr, forceTextureVertexFetch);
+@@ -3200,7 +4035,8 @@ static ByteBuffer handle_draw_unmerged_idxBuf;
+ 
+ static void handle_draw_unmerged(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, gfx::Range vertRange,
+                                  bool forceNativePosColor, const ShaderConfig* forcedNativeShaderConfig,
+-                                 bool forceTextureVertexFetch, gfx::Range forcedIdxRange, u32 forcedIndexCount) {
++                                 bool forceTextureVertexFetch, gfx::Range forcedIdxRange, u32 forcedIndexCount,
++                                 bool cachedGeometry) {
+   ZoneScoped;
+   u32 numIndices = 0;
+   gfx::Range idxRange;
+@@ -3229,17 +4065,23 @@ static void handle_draw_unmerged(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, g
+ 
+   // Build pipeline, bind groups, and push draw command
+   BindGroupRanges ranges{};
+-  for (int i = GX_VA_POS; i <= GX_VA_TEX7; ++i) {
+-    if (g_gxState.vtxDesc[i] != GX_INDEX8 && g_gxState.vtxDesc[i] != GX_INDEX16) {
+-      continue;
+-    }
+-    auto& array = g_gxState.arrays[i];
+-    if (array.cachedRange.size > 0) {
+-      ranges.vaRanges[i - GX_VA_POS] = array.cachedRange;
+-    } else {
+-      const auto range = gfx::push_storage(static_cast<const uint8_t*>(array.data), array.size);
+-      ranges.vaRanges[i - GX_VA_POS] = range;
+-      array.cachedRange = range;
++  if (forcedNativeShaderConfig == nullptr) {
++    // Software-fetch shaders resolve indexed attributes from the arrays in storage;
++    // native-fetch draws resolved them on the CPU and never touch the arrays.
++    const u32 frame = gfx::current_frame();
++    for (int i = GX_VA_POS; i <= GX_VA_TEX7; ++i) {
++      if (g_gxState.vtxDesc[i] != GX_INDEX8 && g_gxState.vtxDesc[i] != GX_INDEX16) {
++        continue;
++      }
++      auto& array = g_gxState.arrays[i];
++      if (array.cachedRange.size > 0 && array.cachedFrame == frame) {
++        ranges.vaRanges[i - GX_VA_POS] = array.cachedRange;
++      } else {
++        const auto range = gfx::push_storage(static_cast<const uint8_t*>(array.data), array.size);
++        ranges.vaRanges[i - GX_VA_POS] = range;
++        array.cachedRange = range;
++        array.cachedFrame = frame;
++      }
+     }
+   }
+ 
+@@ -3342,6 +4184,7 @@ static void handle_draw_unmerged(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, g
+       .nativeVertexFetch = config.shaderConfig.nativeVertexFetch != 0,
+       .textureVertexFetch = config.shaderConfig.textureVertexFetch != 0,
+       .triangleStripTopology = config.triangleStripTopology != 0,
++      .cachedGeometry = cachedGeometry,
+   });
+   s_portmasterDirtyReasons = 0;
+   s_portmasterBpDirtyReasons = 0;
+@@ -3471,14 +4314,22 @@ void handle_aurora(const u8* data, u32& pos, u32 size, bool bigEndian) {
+     const u32 totalVtxBytes = static_cast<u32>(vtxCount) * vtxSize;
+     CHECK(pos + indexBytes + totalVtxBytes <= size, "GX_AURORA_DRAW_INDEXED data overrun");
+ 
++    const auto vertexMode = gx_vertex_mode();
++    const bool forceTextureVertexFetch =
++        vertexMode == GxVertexMode::Texture ||
++        (vertexMode == GxVertexMode::Native && portmaster_no_vertex_storage_mode());
++    portmaster_note_timing_fifo(totalVtxBytes + indexBytes);
++    portmaster_note_indexed_primitive_draw(indexBytes);
++    if (vertexMode == GxVertexMode::Native &&
++        handle_native_draw_indexed(prim, fmt, data, pos, bigEndian, vtxCount, vtxSize, indexCount)) {
++      return;
++    }
++
+     const auto indexRange = gfx::push_indices(data + pos, indexBytes);
+     pos += indexBytes;
+     const auto vertRange = gfx::push_verts(data + pos, totalVtxBytes);
+     pos += totalVtxBytes;
+ 
+-    const bool forceTextureVertexFetch = portmaster_no_vertex_storage_mode() && portmaster_texture_vertex_fetch_mode();
+-    portmaster_note_timing_fifo(totalVtxBytes + indexBytes);
+-    portmaster_note_indexed_primitive_draw(indexBytes);
+     if (forceTextureVertexFetch) {
+       portmaster_note_timing_texture_vertex();
+       portmaster_note_layout_stat(prim, fmt, vtxSize, vtxCount, 0, PortmasterExpandPath::TextureVertex);
+diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
+index 079ee02..4896f20 100644
+--- a/lib/gx/gx.hpp
++++ b/lib/gx/gx.hpp
+@@ -275,7 +275,11 @@ struct AttrArray {
+   u32 size;
+   u8 stride;
+   bool le = true;
++  // Upload of this array into the per-frame storage ring. Only valid during
++  // cachedFrame: the ring's layout changes every frame, so a stale range would
++  // alias unrelated data.
+   gfx::Range cachedRange;
++  u32 cachedFrame = 0;
+ };
+ inline bool operator==(const AttrArray& lhs, const AttrArray& rhs) {
+   return lhs.data == rhs.data && lhs.size == rhs.size && lhs.stride == rhs.stride && lhs.le == rhs.le;
+@@ -602,5 +606,8 @@ u8 comp_cnt_count(GXAttr attr, GXCompCnt cnt) noexcept;
+ 
+ namespace fifo {
+ PortmasterTimingStats take_portmaster_timing_stats() noexcept;
++// Invoked by gfx when the persistent native geometry cache buffers are reset; drops
++// all cached batch entries (their ranges are no longer valid).
++void on_native_geometry_cache_reset() noexcept;
+ }
+ } // namespace aurora::gx
+diff --git a/lib/gx/pipeline.cpp b/lib/gx/pipeline.cpp
+index a8107c8..78dac4b 100644
+--- a/lib/gx/pipeline.cpp
++++ b/lib/gx/pipeline.cpp
+@@ -96,7 +96,8 @@ void render(const DrawData& data, const wgpu::RenderPassEncoder& pass) {
+     s_boundGroup0 = desiredGroup0;
+   }
+   if (data.nativeVertexFetch) {
+-    pass.SetVertexBuffer(0, gfx::g_vertexBuffer, data.vertRange.offset, data.vertRange.size);
++    const wgpu::Buffer& vertexBuffer = data.cachedGeometry ? gfx::g_nativeVertexCacheBuffer : gfx::g_vertexBuffer;
++    pass.SetVertexBuffer(0, vertexBuffer, data.vertRange.offset, data.vertRange.size);
+   }
+   if (data.dstAlpha != UINT32_MAX) {
+     const wgpu::Color color{0.f, 0.f, 0.f, data.dstAlpha / 255.f};
+@@ -105,7 +106,8 @@ void render(const DrawData& data, const wgpu::RenderPassEncoder& pass) {
+   if (data.idxRange.size == 0) {
+     pass.Draw(data.indexCount, data.instanceCount);
+   } else {
+-    pass.SetIndexBuffer(gfx::g_indexBuffer, wgpu::IndexFormat::Uint16, data.idxRange.offset, data.idxRange.size);
++    const wgpu::Buffer& indexBuffer = data.cachedGeometry ? gfx::g_nativeIndexCacheBuffer : gfx::g_indexBuffer;
++    pass.SetIndexBuffer(indexBuffer, wgpu::IndexFormat::Uint16, data.idxRange.offset, data.idxRange.size);
+     pass.DrawIndexed(data.indexCount, data.instanceCount);
+   }
+ }
+diff --git a/lib/gx/pipeline.hpp b/lib/gx/pipeline.hpp
+index f17e295..1b6eaea 100644
+--- a/lib/gx/pipeline.hpp
++++ b/lib/gx/pipeline.hpp
+@@ -17,6 +17,9 @@ struct DrawData {
+   bool nativeVertexFetch;
+   bool textureVertexFetch;
+   bool triangleStripTopology;
++  // vertRange/idxRange address the persistent native geometry cache buffers instead of
++  // the per-frame shared buffers.
++  bool cachedGeometry = false;
+ };
+ 
+ constexpr uint32_t GXPipelineConfigVersion = 17;
+diff --git a/lib/gx/shader.cpp b/lib/gx/shader.cpp
+index e0b5368..54f1757 100644
+--- a/lib/gx/shader.cpp
++++ b/lib/gx/shader.cpp
+@@ -1546,18 +1546,22 @@ var<storage, read> abuf: array<u32>;
+ )"""s;
+ 
+   auto storageFetchPrelude = config.nativeVertexFetch ? ""s : R"""(
+-fn bswap32(v: u32, le: bool) -> u32 {{
+-  if (le) {{
+-    return v;
+-  }}
+-  return ((v & 0x000000FFu) << 24u) |
+-         ((v & 0x0000FF00u) << 8u) |
+-         ((v & 0x00FF0000u) >> 8u) |
+-         ((v & 0xFF000000u) >> 24u);
++fn sel_u32(a: u32, b: u32, cond: bool) -> u32 {{
++  // Branchless integer equivalent of select(a, b, cond). select() /
++  // mix(u32,u32,bool) is miscompiled by libmali (Mali-G52): it routes the
++  // 32-bit operands through f32, corrupting any value >= 2^24 — e.g. the bit
++  // pattern of a position float — which explodes texture-fetched geometry.
++  // Mesa/AGX compile the select fine; this keeps every driver in the int domain.
++  let m = 0u - u32(cond);
++  return (b & m) | (a & ~m);
+ }}
+ 
+-fn bswap16(v: u32, le: bool) -> u32 {{
+-  return select(((v & 0xFFu) << 8u) | (v >> 8u), v, le);
++fn bswap32(v: u32, le: bool) -> u32 {{
++  let swapped = ((v & 0x000000FFu) << 24u) |
++                ((v & 0x0000FF00u) << 8u) |
++                ((v & 0x00FF0000u) >> 8u) |
++                ((v & 0xFF000000u) >> 24u);
++  return sel_u32(swapped, v, le);
+ }}
+ 
+ fn load_word(p: ptr<storage, array<u32>>, word_idx: u32) -> u32 {{
+@@ -1577,38 +1581,30 @@ fn load_u8(p: ptr<storage, array<u32>>, byte_off: u32) -> u32 {{
+   return (word >> shift) & 0xFFu;
+ }}
+ 
++// Multi-byte unaligned loads are composed from single-byte extracts. This is
++// deliberately branchless and alignment-invariant: data-dependent alignment branches
++// with dynamic extractBits offsets miscompile on some drivers (observed on AGX when
++// odd FIFO strides make the alignment vary per vertex).
++
+ fn load_u32_raw(p: ptr<storage, array<u32>>, byte_off: u32) -> u32 {{
+-  let word_idx = byte_off >> 2u;
+-  let sub = byte_off & 3u;
+-  let lo = load_word(p, word_idx);
+-  if (sub == 0u) {{
+-    return lo;
+-  }}
+-  let hi = load_word(p, word_idx + 1u);
+-  let shift = sub * 8u;
+-  return (lo >> shift) | (hi << (32u - shift));
++  let b0 = load_u8(p, byte_off);
++  let b1 = load_u8(p, byte_off + 1u);
++  let b2 = load_u8(p, byte_off + 2u);
++  let b3 = load_u8(p, byte_off + 3u);
++  return b0 | (b1 << 8u) | (b2 << 16u) | (b3 << 24u);
+ }}
+ 
+ fn load_u16(p: ptr<storage, array<u32>>, byte_off: u32, le: bool) -> u32 {{
+-  let word_idx = byte_off >> 2u;
+-  let sub = byte_off & 3u;
+-  let word = load_word(p, word_idx);
+-  if (sub <= 2u) {{
+-    return bswap16(extractBits(word, sub * 8u, 16u), le);
+-  }}
+-  let next = load_word(p, word_idx + 1u);
+-  let raw = extractBits(word, 24u, 8u) | (extractBits(next, 0u, 8u) << 8u);
+-  return bswap16(raw, le);
++  let b0 = load_u8(p, byte_off);
++  let b1 = load_u8(p, byte_off + 1u);
++  return sel_u32((b0 << 8u) | b1, b0 | (b1 << 8u), le);
+ }}
+ 
+ fn load_u24(p: ptr<storage, array<u32>>, byte_off: u32, le: bool) -> u32 {{
+-  let raw = load_u32_raw(p, byte_off) & 0x00FFFFFFu;
+-  if (le) {{
+-    return raw;
+-  }}
+-  return ((raw & 0x0000FFu) << 16u) |
+-         (raw & 0x00FF00u) |
+-         ((raw & 0xFF0000u) >> 16u);
++  let b0 = load_u8(p, byte_off);
++  let b1 = load_u8(p, byte_off + 1u);
++  let b2 = load_u8(p, byte_off + 2u);
++  return sel_u32((b0 << 16u) | (b1 << 8u) | b2, b0 | (b1 << 8u) | (b2 << 16u), le);
+ }}
+ 
+ fn load_u32(p: ptr<storage, array<u32>>, byte_off: u32, le: bool) -> u32 {{
+@@ -1624,39 +1620,26 @@ fn raw_fetch_u8_1(p: ptr<storage, array<u32>>, byte_off: u32) -> u32 {{
+ }}
+ 
+ fn raw_fetch_u8_2(p: ptr<storage, array<u32>>, byte_off: u32) -> vec2u {{
+-  let word_idx = byte_off >> 2u;
+-  let sub = byte_off & 3u;
+-  let word = load_word(p, word_idx);
+-  if (sub <= 2u) {{
+-    let shift = sub * 8u;
+-    return vec2u(
+-      extractBits(word, shift + 0u, 8u),
+-      extractBits(word, shift + 8u, 8u),
+-    );
+-  }}
+-  let next = load_word(p, word_idx + 1u);
+   return vec2u(
+-    extractBits(word, 24u, 8u),
+-    extractBits(next, 0u, 8u),
++    load_u8(p, byte_off + 0u),
++    load_u8(p, byte_off + 1u),
+   );
+ }}
+ 
+ fn raw_fetch_u8_3(p: ptr<storage, array<u32>>, byte_off: u32) -> vec3u {{
+-  let raw = load_u32_raw(p, byte_off);
+   return vec3u(
+-    extractBits(raw, 0u, 8u),
+-    extractBits(raw, 8u, 8u),
+-    extractBits(raw, 16u, 8u),
++    load_u8(p, byte_off + 0u),
++    load_u8(p, byte_off + 1u),
++    load_u8(p, byte_off + 2u),
+   );
+ }}
+ 
+ fn raw_fetch_u8_4(p: ptr<storage, array<u32>>, byte_off: u32) -> vec4u {{
+-  let raw = load_u32_raw(p, byte_off);
+   return vec4u(
+-    extractBits(raw, 0u, 8u),
+-    extractBits(raw, 8u, 8u),
+-    extractBits(raw, 16u, 8u),
+-    extractBits(raw, 24u, 8u),
++    load_u8(p, byte_off + 0u),
++    load_u8(p, byte_off + 1u),
++    load_u8(p, byte_off + 2u),
++    load_u8(p, byte_off + 3u),
+   );
+ }}
+ 
+-- 
+2.53.0
+

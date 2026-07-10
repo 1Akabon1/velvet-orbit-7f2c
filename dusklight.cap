@@ -1,0 +1,58 @@
+{
+    "rdocCaptureSettings": 1,
+    "settings": {
+        "autoStart": false,
+        "commandLine": "-l 1 \"/home/bmd/dusklight/Legend of Zelda, The - Twilight Princess (USA).rvz\"",
+        "environment": [
+            {
+                "separator": "Platform style",
+                "type": "Set",
+                "value": "native",
+                "variable": "DUSKLIGHT_GX_VERTEX_MODE"
+            },
+            {
+                "separator": "Platform style",
+                "type": "Set",
+                "value": "1",
+                "variable": "MESA_SHADER_CACHE_DISABLE"
+            },
+            {
+                "separator": "Platform style",
+                "type": "Set",
+                "value": "1",
+                "variable": "DUSKLIGHT_PORTMASTER_X11_DAWN"
+            },
+            {
+                "separator": "Platform style",
+                "type": "Set",
+                "value": "x11",
+                "variable": "SDL_VIDEODRIVER"
+            },
+            {
+                "separator": "Platform style",
+                "type": "Set",
+                "value": "1",
+                "variable": "SDL_NO_SIGNAL_HANDLERS"
+            }
+        ],
+        "executable": "/home/bmd/dusklight/build/linux-clang-relwithdebinfo/dusklight",
+        "inject": false,
+        "numQueuedFrames": 0,
+        "options": {
+            "allowFullscreen": true,
+            "allowVSync": true,
+            "apiValidation": false,
+            "captureAllCmdLists": false,
+            "captureCallstacks": false,
+            "captureCallstacksOnlyDraws": false,
+            "debugOutputMute": true,
+            "delayForDebugger": 0,
+            "hookIntoChildren": false,
+            "refAllResources": false,
+            "softMemoryLimit": 0,
+            "verifyBufferAccess": false
+        },
+        "queuedFrameCap": 0,
+        "workingDir": "/home/bmd/dusklight/build/linux-clang-relwithdebinfo"
+    }
+}

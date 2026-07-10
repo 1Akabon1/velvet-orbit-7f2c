@@ -1,0 +1,556 @@
+diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
+index 4bb8b6e..5acdddd 100644
+--- a/lib/gx/command_processor.cpp
++++ b/lib/gx/command_processor.cpp
+@@ -273,7 +273,26 @@ static inline f32 read_f32(const u8* ptr, bool bigEndian) {
+   return val;
+ }
+ 
++// Lever 2 eager-expand draw merging (declared before copy_xf_data so the state handlers' constexpr-if
++// flush guards can see it). Set false to disable and emit each DRAW_INDEXED marker individually (A/B).
++static constexpr bool kMergeDraws = false;
++// Emit any pending merged-draw run; called from every material-changing state change.
++static void flush_merge();
++// Which handler triggered the pending flush (set right before flush_merge()); tallied for the
++// [merge-flush] breakdown, which guides what still breaks runs (e.g. redundant BP writes).
++static u8 s_flushReason = 0; // 1=xf/copy_xf_data 2=bp 3=cp 4=aurora 5=draw 6=process
++static u64 s_flushReasonCounts[8] = {};
++
+ static bool copy_xf_data(u32 addr, const u8* data, u32 len, bool bigEndian) {
++  if constexpr (kMergeDraws) {
++    // XF matrix loads reach here from handle_xf AND CP_CMD_LOAD_INDX. Pos (<0x78) and normal
++    // (0x400-0x459) matrices are captured per source (not merge-breaking); tex/PT matrices, lights,
++    // and the XF scalar regs (proj/viewport/..., addr>=0x1000, handled by the caller) break the run.
++    if (!(addr < 0x78 || (addr >= 0x400 && addr < 0x45A))) {
++      s_flushReason = 1;
++      flush_merge();
++    }
++  }
+   if (addr < 0x78) {
+     // Position matrices (0x0000 - 0x0077)
+     u32 mtxIdx = addr / 12;
+@@ -521,6 +540,10 @@ void process(const u8* data, u32 size, bool bigEndian) {
+       break;
+     }
+   }
++  if constexpr (kMergeDraws) {
++    s_flushReason = 6;
++    flush_merge(); // never let a merged run span process() calls / frames (deferred draws would be lost)
++  }
+ }
+ 
+ // Helper to extract bit fields from a 32-bit register
+@@ -545,6 +568,14 @@ static void handle_bp(u32 value, bool bigEndian) {
+     g_gxState.bpRegCache[regId] = value;
+   }
+ 
++  if constexpr (kMergeDraws) {
++    // Only a REAL (non-redundant) BP write reaches here; the game re-emits identical TEV/blend/tex
++    // registers per shape, and flushing on those redundant writes broke every run. A genuine change
++    // alters pipeline or shared-uniform state, so it legitimately ends the run.
++    s_flushReason = 2;
++    flush_merge();
++  }
++
+   // TEV color combiner stages (0xC0, 0xC2, 0xC4, ... 0xDE)
+   if (regId >= 0xC0 && regId <= 0xDE && (regId & 1) == 0) {
+     u32 stage = (regId - 0xC0) / 2;
+@@ -1160,6 +1191,22 @@ static void handle_bp(u32 value, bool bigEndian) {
+ 
+ // CP register handler - decodes CP register writes and updates g_gxState
+ static void handle_cp(u8 addr, u32 value, bool bigEndian) {
++  if constexpr (kMergeDraws) {
++    // 0x30/0x40 = matrix-index select (GXSetCurrentMtx) -> captured per source, not merge-breaking.
++    // Everything else is a VCD/VAT vertex-format register. The game re-issues these IDENTICALLY per
++    // shape, so (like BP) a redundant-write filter is required or every run breaks. Only a real
++    // vertex-format change ends the run (markers with different formats can't share a merged draw).
++    if (addr != 0x30 && addr != 0x40) {
++      static u32 cpRegCache[256] = {};
++      static bool cpRegSeen[256] = {};
++      if (!cpRegSeen[addr] || cpRegCache[addr] != value) {
++        cpRegSeen[addr] = true;
++        cpRegCache[addr] = value;
++        s_flushReason = 3;
++        flush_merge();
++      }
++    }
++  }
+   switch (addr) {
+   // VCD low (0x50)
+   case 0x50: {
+@@ -1663,6 +1710,10 @@ static void draw_prim(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount, const u8* da
+ }
+ 
+ static void handle_draw(u8 cmd, const u8* data, u32& pos, u32 size, bool bigEndian) {
++  if constexpr (kMergeDraws) {
++    s_flushReason = 5;
++    flush_merge(); // raw-FIFO draws are not part of stage-1 marker merging
++  }
+   GXVtxFmt fmt = static_cast<GXVtxFmt>(cmd & CP_VAT_MASK);
+   GXPrimitive prim = static_cast<GXPrimitive>(cmd & CP_OPCODE_MASK);
+ 
+@@ -2080,6 +2131,44 @@ static u64 s_geomDrawsIndexed = 0;    // draws via GX_AURORA_DRAW_INDEXED (dl::o
+ static u64 s_geomDrawsSingle = 0;     // draws via GX_AURORA_DRAW_SIZED (single native)
+ static u32 s_geomStatsLastFrame = 0;
+ 
++// ---- Lever 2: eager-expand draw merging ----
++// A run of consecutive GX_AURORA_DRAW_INDEXED markers that share pipeline + textures + shared-uniform
++// material (guaranteed by flushing on every material-changing state write, and tolerating array-base /
++// matrix-index / pos-nrm-matrix writes) is folded into ONE draw (or a few, when the matrix palette
++// fills). Each source's per-vertex PNMTXIDX is remapped into a shared merge_pos_mtx/merge_nrm_mtx
++// palette rebuilt every frame from the captured matrices; single-matrix sources get a PNMTXIDX injected.
++// (kMergeDraws master switch is declared up top.)
++struct MergeSource {
++  const u8* vtxData;
++  u16 vtxCount;
++  u32 vtxSize;
++  const u8* idxData; // host-endian u16 triangle-list indices
++  u32 indexCount;
++  // Vertex arrays (bases) captured at decode. DRAW_INDEXED markers fetch every attribute
++  // (100% indexed, incl. position) through these bases, so eager-expand across an intervening
++  // GX_AURORA_LOAD_ARRAYBASE MUST expand each source with ITS base, not the flush-time live one.
++  // Swapped into g_gxState.arrays around expansion/hashing (both read the live arrays).
++  std::array<AttrArray, MaxVtxAttr> arrays;
++  // Full matrix-palette + current-matrix-index snapshot at decode. currentPnMtx (CP 0x30) and the
++  // pos/nrm matrices (XF <0x78 / 0x400) are TOLERATED mid-run (captured per source, not flushed),
++  // so build_uniform must see each source's own matrices -- the flush-time live ones belong to the
++  // last source only (that mismatch is the porcupine). Restored around re-emit/expansion.
++  std::array<PnMtx, MaxPnMtx> pnMtx;
++  u32 currentPnMtx;
++};
++static std::vector<MergeSource> s_mergeRun;
++static GXVtxFmt s_mergeFmt = GX_VTXFMT0;
++static u8 s_mergeSrcStride = 0; // source native stride (pre-injection)
++static std::vector<NativeAttrDesc> s_mergeSrcDescs;
++static std::array<AttrConfig, MaxVtxAttr> s_mergeSrcAttrs{};
++static u32 s_mergeRunVtxTotal = 0;
++static ByteBuffer s_mergedVtxBuf;
++static ByteBuffer s_mergedIdxBuf;
++static u64 s_mergeDrawsIn = 0;    // source markers deferred into runs (per log window)
++static u64 s_mergeGroupsOut = 0;  // merged draws emitted
++static u64 s_mergeDrawsSaved = 0; // draw-call reduction (sum of sources-1 over each merged draw)
++static u64 s_flushEffective = 0;  // flushes that broke a non-empty run
++
+ struct NativeGeomKey {
+   u64 fifoHash = 0;
+   u64 metaHash = 0;
+@@ -2137,6 +2226,12 @@ static void native_geom_cache_maybe_log_stats() {
+            gfx::g_stats.lastVertSize * kib, gfx::g_stats.lastIndexSize * kib,
+            gfx::g_stats.lastUniformSize * kib, gfx::g_stats.lastTextureUploadSize * kib,
+            gfx::g_stats.lastStorageSize * kib, static_cast<double>(uploadTotal) * kib);
++  // Lever 2 draw merging: how many DRAW_INDEXED markers fold into how many draws, and what breaks runs.
++  Log.info("[merge] {}f: {} markers deferred -> {} merged draws, {} draw-calls saved; {} runs broken",
++           frames, s_mergeDrawsIn, s_mergeGroupsOut, s_mergeDrawsSaved, s_flushEffective);
++  Log.info("[merge-flush] broken-by: xf {} bp {} cp {} aurora {} draw {} process {}", s_flushReasonCounts[1],
++           s_flushReasonCounts[2], s_flushReasonCounts[3], s_flushReasonCounts[4], s_flushReasonCounts[5],
++           s_flushReasonCounts[6]);
+   s_geomCacheHits = 0;
+   s_geomCacheMisses = 0;
+   s_geomCachePromotes = 0;
+@@ -2146,6 +2241,13 @@ static void native_geom_cache_maybe_log_stats() {
+   s_geomSegmentsBatched = 0;
+   s_geomDrawsIndexed = 0;
+   s_geomDrawsSingle = 0;
++  s_mergeDrawsIn = 0;
++  s_mergeGroupsOut = 0;
++  s_mergeDrawsSaved = 0;
++  s_flushEffective = 0;
++  for (auto& c : s_flushReasonCounts) {
++    c = 0;
++  }
+ }
+ 
+ // The persistent cache byte regions are recycled on reset (generation bump), which
+@@ -2258,12 +2360,14 @@ static void native_geom_resolve_ranges(const NativeGeomKey& key, const ByteBuffe
+ static void push_native_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount,
+                                 const std::array<AttrConfig, MaxVtxAttr>& nativeAttrs, u8 nativeStride,
+                                 gfx::Range vertRange, gfx::Range idxRange, u32 numIndices, bool cachedGeometry = false,
+-                                bool stripTopology = false) {
++                                bool stripTopology = false, bool mergedPalette = false,
++                                const Mat3x4<f32>* mergePos = nullptr, const Mat3x4<f32>* mergeNrm = nullptr) {
+   PipelineConfig config{};
+   populate_pipeline_config(config, prim, fmt); // TEV/color/blend/etc; also fills storage attrs (overwritten below)
+   config.shaderConfig.attrs = nativeAttrs;
+   config.shaderConfig.vtxStride = nativeStride;
+   config.shaderConfig.nativeVertexFetch = 1;
++  config.shaderConfig.mergedPalette = mergedPalette ? 1u : 0u; // Lever 2: widened pos/nrm palette variant
+   config.triangleStripTopology = stripTopology ? 1u : 0u;
+ 
+   const auto info = build_shader_info(config.shaderConfig);
+@@ -2276,7 +2380,7 @@ static void push_native_gx_draw(GXPrimitive prim, GXVtxFmt fmt, u16 vtxCount,
+       .pipeline = pipeline,
+       .vertRange = vertRange,
+       .idxRange = idxRange,
+-      .uniformRange = build_uniform(info, vertRange.offset, ranges),
++      .uniformRange = build_uniform(info, vertRange.offset, ranges, mergePos, mergeNrm),
+       .vtxCount = vtxCount,
+       .indexCount = numIndices,
+       .instanceCount = 1,
+@@ -2525,10 +2629,216 @@ static bool native_emit_indexed(GXVtxFmt fmt, u16 vtxCount, const u8* vtxData, u
+   return true;
+ }
+ 
+-// Native path for GX_AURORA_DRAW_INDEXED: expand the marker's vertices into hardware attributes and
+-// emit one native draw (served from the content-hash cache on recurrence).
++// Lever 2: emit the accumulated single-matrix run as ONE merged draw. The merged GEOMETRY (verts
++// with an injected per-vertex PNMTXIDX = palette slot, plus rebased indices) is content-stable
++// across frames and cached like any native geometry; the PALETTE is rebuilt every frame here from
++// the per-source captured matrices. A run of 1 is not worth merging -> re-emitted normally.
++static void flush_merge() {
++  const u32 n = static_cast<u32>(s_mergeRun.size());
++  if (n == 0) {
++    return;
++  }
++  ++s_flushEffective;
++  ++s_flushReasonCounts[s_flushReason < 8 ? s_flushReason : 0];
++  auto emit_source_alone = [](const MergeSource& s) {
++    auto savedArrays = g_gxState.arrays;
++    auto savedPnMtx = g_gxState.pnMtx;
++    auto savedCur = g_gxState.currentPnMtx;
++    g_gxState.arrays = s.arrays;
++    g_gxState.pnMtx = s.pnMtx;
++    g_gxState.currentPnMtx = s.currentPnMtx;
++    native_emit_indexed(s_mergeFmt, s.vtxCount, s.vtxData, s.vtxSize, s.idxData, s.indexCount * 2u, s.indexCount);
++    g_gxState.arrays = savedArrays;
++    g_gxState.pnMtx = savedPnMtx;
++    g_gxState.currentPnMtx = savedCur;
++  };
++  if (n == 1) {
++    emit_source_alone(s_mergeRun[0]);
++    s_mergeRun.clear();
++    s_mergeRunVtxTotal = 0;
++    return;
++  }
++
++  // Merged layout. Multi-matrix sources already carry a PNMTXIDX attr at native offset 0 (build_native_layout
++  // iterates from GX_VA_PNMTXIDX); single-matrix sources need one injected (+4, shifting every attr). A run is
++  // homogeneous (deferral requires matching native stride), so exactly one of the two cases applies.
++  const bool hasPnmtx = s_mergeSrcAttrs[GX_VA_PNMTXIDX].attrType != GX_NONE;
++  std::array<AttrConfig, MaxVtxAttr> mergedAttrs = s_mergeSrcAttrs;
++  u8 mergedStride;
++  if (hasPnmtx) {
++    mergedStride = s_mergeSrcStride; // PNMTXIDX already present at offset 0; we only remap its value
++  } else {
++    for (auto& a : mergedAttrs) {
++      if (a.attrType != GX_NONE) {
++        a.offset = static_cast<u8>(a.offset + 4);
++      }
++    }
++    mergedAttrs[GX_VA_PNMTXIDX] = AttrConfig{.attrType = GX_DIRECT, .cnt = 1, .offset = 0};
++    mergedStride = static_cast<u8>(s_mergeSrcStride + 4);
++  }
++  native_geom_sync_generation();
++  auto read_host_u32 = [](const u8* p) -> u32 {
++    u32 v;
++    std::memcpy(&v, p, sizeof(v));
++    return v;
++  };
++
++  // Emit [start, end) as one merged draw, starting a fresh draw whenever the matrix palette (<= 32) fills.
++  // Each source uses <= MaxPnMtx (10) distinct matrices, so a lone source always fits.
++  u32 start = 0;
++  while (start < n) {
++    s_mergedVtxBuf.clear();
++    s_mergedIdxBuf.clear();
++    std::array<Mat3x4<f32>, kMergePaletteSize> mergePos{};
++    std::array<Mat3x4<f32>, kMergePaletteSize> mergeNrm{};
++    u32 paletteSize = 0;
++    u32 vtxBase = 0;
++    u32 totalIndices = 0;
++    u32 end = start;
++    for (; end < n; ++end) {
++      const auto& src = s_mergeRun[end];
++      // Expand this source's vertices with ITS captured arrays (100% indexed; indices resolve vs its base).
++      auto savedArrays = g_gxState.arrays;
++      g_gxState.arrays = src.arrays;
++      s_nativeVtxBuf.clear();
++      for (u16 v = 0; v < src.vtxCount; ++v) {
++        expand_native_vertex(s_mergeSrcDescs, src.vtxData + static_cast<size_t>(v) * src.vtxSize, s_nativeVtxBuf);
++      }
++      g_gxState.arrays = savedArrays;
++      const u8* srcVerts = s_nativeVtxBuf.data();
++      // Collect this source's distinct local pnMtx slots (first-seen order) -> palette entries.
++      std::array<u32, MaxPnMtx> localSlot{};
++      u32 localCount = 0;
++      auto map_slot = [&](u32 slot) -> u32 {
++        if (slot >= MaxPnMtx) {
++          slot = 0;
++        }
++        for (u32 i = 0; i < localCount; ++i) {
++          if (localSlot[i] == slot) {
++            return i;
++          }
++        }
++        localSlot[localCount] = slot;
++        return localCount++;
++      };
++      if (hasPnmtx) {
++        for (u16 v = 0; v < src.vtxCount; ++v) {
++          map_slot(read_host_u32(srcVerts + static_cast<size_t>(v) * s_mergeSrcStride)); // PNMTXIDX @ offset 0
++        }
++      } else {
++        map_slot(src.currentPnMtx);
++      }
++      // Palette overflow -> close this merged draw and restart with `src` (always take >= 1 source).
++      if (end > start && paletteSize + localCount > kMergePaletteSize) {
++        break;
++      }
++      for (u32 i = 0; i < localCount; ++i) {
++        mergePos[paletteSize + i] = src.pnMtx[localSlot[i]].pos;
++        mergeNrm[paletteSize + i] = src.pnMtx[localSlot[i]].nrm;
++      }
++      // Append vertices with PNMTXIDX = paletteSize + palette-local index.
++      for (u16 v = 0; v < src.vtxCount; ++v) {
++        const u8* rec = srcVerts + static_cast<size_t>(v) * s_mergeSrcStride;
++        u32 local = 0;
++        if (hasPnmtx) {
++          local = map_slot(read_host_u32(rec)); // already inserted above; returns its index
++        }
++        s_mergedVtxBuf.append<u32>(paletteSize + local);
++        // hasPnmtx: skip the source's own PNMTXIDX u32 (we just rewrote it); else copy the whole vertex.
++        s_mergedVtxBuf.append(rec + (hasPnmtx ? 4u : 0u), hasPnmtx ? (s_mergeSrcStride - 4u) : s_mergeSrcStride);
++      }
++      for (u32 j = 0; j < src.indexCount; ++j) {
++        const u16 srcIdx = read_u16(src.idxData + static_cast<size_t>(j) * 2u, false); // host-endian
++        s_mergedIdxBuf.append<u16>(static_cast<u16>(srcIdx + vtxBase));
++      }
++      vtxBase += src.vtxCount;
++      totalIndices += src.indexCount;
++      paletteSize += localCount;
++    }
++
++    // Geometry identity = the final expanded+remapped bytes (array content already baked in) + layout.
++    Hasher fifo;
++    fifo.update(s_mergedVtxBuf.data(), s_mergedVtxBuf.size());
++    Hasher meta;
++    meta.update(static_cast<u8>(GX_TRIANGLES));
++    meta.update(static_cast<u8>(s_mergeFmt));
++    meta.update(mergedStride);
++    meta.update(end - start);
++    meta.update(s_mergedIdxBuf.data(), s_mergedIdxBuf.size());
++    const NativeGeomKey key{fifo.digest(), meta.digest(), static_cast<u32>(s_mergedVtxBuf.size())};
++
++    gfx::Range vertRange{};
++    gfx::Range idxRange{};
++    bool cached = false;
++    bool served = false;
++    if constexpr (kNativeGeomCacheEnabled) {
++      if (const auto it = s_nativeGeomCache.find(key); it != s_nativeGeomCache.end()) {
++        ++s_geomCacheHits;
++        vertRange = it->second.vertRange;
++        idxRange = it->second.idxRange;
++        cached = true;
++        served = true;
++      } else {
++        ++s_geomCacheMisses;
++      }
++    }
++    if (!served) {
++      native_geom_resolve_ranges(key, s_mergedVtxBuf, s_mergedIdxBuf.data(), static_cast<size_t>(totalIndices) * 2u,
++                                 totalIndices, vertRange, idxRange, cached);
++    }
++    push_native_gx_draw(GX_TRIANGLES, s_mergeFmt, static_cast<u16>(vtxBase), mergedAttrs, mergedStride, vertRange,
++                        idxRange, totalIndices, cached, /*stripTopology=*/false, /*mergedPalette=*/true, mergePos.data(),
++                        mergeNrm.data());
++    ++s_mergeGroupsOut;
++    s_mergeDrawsSaved += (end - start) - 1;
++    start = end;
++  }
++  s_mergeRun.clear();
++  s_mergeRunVtxTotal = 0;
++}
++
++// Native path for GX_AURORA_DRAW_INDEXED. With kMergeDraws, single-matrix (current_pnmtx) markers
++// are deferred and folded into a merged run (flushed on any merge-breaking state change); markers
++// that already carry a per-vertex PNMTXIDX (skinned/multi-matrix) are not merged in stage 1.
+ static bool try_native_draw_indexed(GXVtxFmt fmt, u16 vtxCount, const u8* vtxData, u32 vtxSize, const u8* idxData,
+                                     u32 idxBytes, u32 indexCount) {
++  if constexpr (kMergeDraws) {
++    u8 stride = 0;
++    std::array<AttrConfig, MaxVtxAttr> attrs{};
++    if (!build_native_layout(fmt, s_nativeDescs, stride, attrs)) {
++      // Native-declined marker emits via the storage fallback right here; flush any pending run
++      // first so its (deferred) draws don't get reordered after this one.
++      flush_merge();
++      return false;
++    }
++    // Stage 2: defer EVERY native-expandable marker (single- AND multi-matrix). flush_merge folds the
++    // run into one-or-more merged draws, remapping each source's per-vertex PNMTXIDX into a shared
++    // matrix palette. A run stays homogeneous (matching native stride) so its merged layout is uniform.
++    {
++      // Cap on the per-run vertex total (u16 rebased indices) and source count (the palette is split
++      // across multiple draws at flush, so the source cap is only a memory/latency bound).
++      const bool capped =
++          s_mergeRun.size() >= 4u * kMergePaletteSize || s_mergeRunVtxTotal + vtxCount >= 0xffffu;
++      const bool incompatible = !s_mergeRun.empty() && (fmt != s_mergeFmt || stride != s_mergeSrcStride || capped);
++      if (incompatible) {
++        flush_merge();
++      }
++      if (s_mergeRun.empty()) {
++        s_mergeFmt = fmt;
++        s_mergeSrcStride = stride;
++        s_mergeSrcDescs = s_nativeDescs;
++        s_mergeSrcAttrs = attrs;
++        s_mergeRunVtxTotal = 0;
++      }
++      s_mergeRun.push_back(
++          MergeSource{vtxData, vtxCount, vtxSize, idxData, indexCount, g_gxState.arrays, g_gxState.pnMtx,
++                      g_gxState.currentPnMtx});
++      s_mergeRunVtxTotal += vtxCount;
++      ++s_mergeDrawsIn;
++      ++s_geomDrawsIndexed;
++      return true;
++    }
++  }
+   ++s_geomDrawsIndexed;
+   return native_emit_indexed(fmt, vtxCount, vtxData, vtxSize, idxData, idxBytes, indexCount);
+ }
+@@ -2549,6 +2859,19 @@ void handle_aurora(const u8* data, u32& pos, u32 size, bool bigEndian) {
+   CHECK(pos + 2 <= size, "Aurora cmd read overrun");
+   u16 subCmd = read_u16(data + pos, bigEndian);
+   pos += 2;
++  if constexpr (kMergeDraws) {
++    // Eager-expand: a run of DRAW_INDEXED markers may span vertex-array-base changes (each source
++    // captures its own base) and purely-annotational debug markers -- neither touches material state.
++    // Everything else (LOAD_TEXOBJ/TLUT/VIEWPORT/SCISSOR/polyoffset/DRAW_SIZED/destroy) can change the
++    // shared pipeline/textures/uniform, so it ends the run.
++    const bool arrayBase = subCmd >= GX_AURORA_LOAD_ARRAYBASE && subCmd <= (GX_AURORA_LOAD_ARRAYBASE | 0x0f);
++    const bool debugMarker = subCmd == GX_AURORA_DEBUG_GROUP_PUSH || subCmd == GX_AURORA_DEBUG_GROUP_POP ||
++                             subCmd == GX_AURORA_DEBUG_MARKER_INSERT;
++    if (subCmd != GX_AURORA_DRAW_INDEXED && !arrayBase && !debugMarker) {
++      s_flushReason = 4;
++      flush_merge(); // only a run of consecutive DRAW_INDEXED markers (± array-base/debug) may merge
++    }
++  }
+ 
+   // Setting of vertex array bases.
+   if (subCmd == GX_AURORA_LOAD_VIEWPORT_RENDER) {
+diff --git a/lib/gx/gx.hpp b/lib/gx/gx.hpp
+index 713f3b4..0e4a4ee 100644
+--- a/lib/gx/gx.hpp
++++ b/lib/gx/gx.hpp
+@@ -65,8 +65,13 @@ constexpr u32 MaxIndStages = GX_MAX_INDTEXSTAGE;
+ constexpr u32 MaxIndTexMtxs = 3;
+ constexpr u32 MaxVtxFmt = GX_MAX_VTXFMT;
+ constexpr u32 MaxPnMtx = (GX_PNMTX9 / 3) + 1;
++// Lever 2 (draw merging): a merged draw folds N single-matrix source draws into one, indexing a
++// widened pos/nrm matrix palette by an injected per-vertex PNMTXIDX. This caps a merged run at
++// kMergePaletteSize sources; the merged uniform carries this many pos (+nrm, if lit) matrices.
++constexpr u32 kMergePaletteSize = 32;
+ constexpr u32 MaxIndexAttr = 12; // VA_POS -> VA_TEX7
+-constexpr u32 MaxUniformSize = 3840;
++// Raised from 3840 to fit a merged draw's widened palette (kMergePaletteSize * mat3x4 * {pos,nrm}).
++constexpr u32 MaxUniformSize = 8192;
+ 
+ extern wgpu::BindGroup g_emptyTextureBindGroup;
+ 
+@@ -452,7 +457,10 @@ struct ShaderConfig {
+   // "porcupine" (pnmtxidx no longer flows through the miscompiled storage byte-load)
+   // and is the only vertex-fetch path that links on Mali (0 vertex SSBOs).
+   u8 nativeVertexFetch : 1 = 0;
+-  u8 pad1 : 5 = 0;
++  // Lever 2: this draw is a merged run — pos/nrm come from a widened merge_pos_mtx/merge_nrm_mtx
++  // palette indexed by per-vertex PNMTXIDX (injected slot), instead of postex_mtx/nrm_mtx.
++  u8 mergedPalette : 1 = 0;
++  u8 pad1 : 4 = 0;
+   u8 pad2 = 0;
+   std::array<AttrConfig, MaxVtxAttr> attrs;
+   std::array<TevSwap, MaxTevSwap> tevSwapTable;
+diff --git a/lib/gx/shader.cpp b/lib/gx/shader.cpp
+index 5fac926..f8d05db 100644
+--- a/lib/gx/shader.cpp
++++ b/lib/gx/shader.cpp
+@@ -1019,7 +1019,7 @@ std::string build_shader_source(const ShaderConfig& config) noexcept {
+     vtxXfrAttrsPre += fmt::format(
+         "\n    let mv_pos = vec4f({}, 1.0) * ubuf.{}[in_pnmtxidx];"
+         "\n    out.pos = vec4f(mv_pos, 1.0) * ubuf.proj;",
+-        vtx_attr(config, GX_VA_POS), "postex_mtx");
++        vtx_attr(config, GX_VA_POS), config.mergedPalette ? "merge_pos_mtx" : "postex_mtx");
+   } else if (config.lineMode == 3) {
+     // GX_POINTS: expand single vertex to axis-aligned screen-space square
+     vtxXfrAttrsPre +=
+@@ -1057,7 +1057,7 @@ std::string build_shader_source(const ShaderConfig& config) noexcept {
+     vtxXfrAttrsPre += fmt::format(
+         "\n    let nrm_tmp = vec4f({}, 0.0) * ubuf.{}[in_pnmtxidx];"
+         "\n    let mv_nrm = select(nrm_tmp, normalize(nrm_tmp), dot(nrm_tmp, nrm_tmp) > 1e-10);",
+-        vtx_attr(config, GX_VA_NRM), "nrm_mtx");
++        vtx_attr(config, GX_VA_NRM), config.mergedPalette ? "merge_nrm_mtx" : "nrm_mtx");
+   }
+   if constexpr (EnableNormalVisualization) {
+     vtxOutAttrs += fmt::format("\n    @location({}) nrm: vec3f,", vtxOutIdx++);
+@@ -1563,6 +1563,15 @@ std::string build_shader_source(const ShaderConfig& config) noexcept {
+         "var tex{0}_samp: sampler;",
+         i, i * 2, i * 2 + 1);
+   }
++  // Lever 2: merged-draw palette, declared LAST in the uniform struct to match build_uniform's
++  // trailing append order and byte layout. Present only for the merged shader variant; pos/nrm
++  // transforms above index these instead of postex_mtx/nrm_mtx when config.mergedPalette.
++  if (config.mergedPalette) {
++    uniBufAttrs += fmt::format("\n    merge_pos_mtx: array<mat3x4f, {}>,", kMergePaletteSize);
++    if (info.usesNormals) {
++      uniBufAttrs += fmt::format("\n    merge_nrm_mtx: array<mat3x4f, {}>,", kMergePaletteSize);
++    }
++  }
+   fragmentFn += "\n    prev = tev_overflow_vec4f(prev);";
+   if (config.alphaCompare) {
+     const auto comp0 = alpha_compare(config.alphaCompare.comp0, config.alphaCompare.ref0);
+diff --git a/lib/gx/shader_info.cpp b/lib/gx/shader_info.cpp
+index 8b926d8..4cf2160 100644
+--- a/lib/gx/shader_info.cpp
++++ b/lib/gx/shader_info.cpp
+@@ -330,6 +330,13 @@ ShaderInfo build_shader_info(const ShaderConfig& config) noexcept {
+     info.uniformSize += MaxIndTexMtxs * sizeof(Mat2x4<float>);
+   }
+   info.uniformSize += info.sampledTextures.count() * sizeof(Vec4<float>);
++  if (config.mergedPalette) {
++    // Lever 2: widened pos (+nrm, if lit) palette appended last; matches shader decl + build_uniform.
++    info.uniformSize += sizeof(Mat3x4<float>) * kMergePaletteSize;
++    if (info.usesNormals) {
++      info.uniformSize += sizeof(Mat3x4<float>) * kMergePaletteSize;
++    }
++  }
+   info.uniformSize = gfx::align_uniform(info.uniformSize);
+   if (info.uniformSize > MaxUniformSize) {
+     Log.fatal("Uniform size exceeds maximum: {} > {}", info.uniformSize, MaxUniformSize);
+@@ -375,7 +382,8 @@ static u32 line_texcoord_mask() noexcept {
+   return mask;
+ }
+ 
+-gfx::Range build_uniform(const ShaderInfo& info, u32 vtxStart, const BindGroupRanges& ranges) noexcept {
++gfx::Range build_uniform(const ShaderInfo& info, u32 vtxStart, const BindGroupRanges& ranges,
++                         const Mat3x4<float>* mergePos, const Mat3x4<float>* mergeNrm) noexcept {
+   ZoneScoped;
+ 
+   static ByteBuffer buf;
+@@ -491,6 +499,18 @@ gfx::Range build_uniform(const ShaderInfo& info, u32 vtxStart, const BindGroupRa
+     buf.append(texture_size_bias(tex));
+   }
+   g_gxState.stateDirty = false;
++  // Lever 2: merged-draw palette, appended LAST to match the shader's merge_pos_mtx/merge_nrm_mtx
++  // decl order and the uniformSize reservation. mergePos is non-null only for merged draws.
++  if (mergePos != nullptr) {
++    for (u32 i = 0; i < kMergePaletteSize; ++i) {
++      buf.append(mergePos[i]);
++    }
++    if (info.usesNormals) {
++      for (u32 i = 0; i < kMergePaletteSize; ++i) {
++        buf.append(mergeNrm[i]);
++      }
++    }
++  }
+   return gfx::push_uniform(buf.data(), buf.size());
+ }
+ } // namespace aurora::gx
+diff --git a/lib/gx/shader_info.hpp b/lib/gx/shader_info.hpp
+index 8838c20..78aac20 100644
+--- a/lib/gx/shader_info.hpp
++++ b/lib/gx/shader_info.hpp
+@@ -4,6 +4,7 @@
+ 
+ namespace aurora::gx {
+ ShaderInfo build_shader_info(const ShaderConfig& config) noexcept;
+-gfx::Range build_uniform(const ShaderInfo& info, uint32_t vtxStart, const BindGroupRanges& ranges) noexcept;
++gfx::Range build_uniform(const ShaderInfo& info, uint32_t vtxStart, const BindGroupRanges& ranges,
++                         const Mat3x4<float>* mergePos = nullptr, const Mat3x4<float>* mergeNrm = nullptr) noexcept;
+ u8 color_channel(GXChannelID id) noexcept;
+ }; // namespace aurora::gx

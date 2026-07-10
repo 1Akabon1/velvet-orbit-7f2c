@@ -12,12 +12,22 @@ struct FrameTiming {
     float dt;
     // Whether interpolation is active
     bool interpolating;
-    // Run simulation and presentation separately (for interpolation or time scaling)
+    // Run simulation and presentation separately (for interpolation, time scaling, or the
+    // decoupled full-speed clock)
     bool separatePresentation;
     // Number of simulation ticks to run
     int numSimTicks;
 };
 extern FrameTiming g_frameTiming;
+
+// True when the sim is paced against the wall clock (video.decoupleSimFromRender) with frame
+// interpolation off. Mutually exclusive with interpolation, which drives the opposite arrangement.
+bool decoupled_active();
+
+// Advances the state machines that live inside mDoGph_Painter (fade, wipe, menu particles). The
+// painter runs once per presented frame, so in decoupled mode these must be stepped here instead,
+// once per sim tick, or they run at the render rate.
+void advance_paint_side_calcs();
 
 void initialize();
 void reset();

@@ -31,6 +31,11 @@ constexpr native_clock::duration kAbnormalGapResetThreshold = std::chrono::milli
 constexpr int kMaxSimTicksPerFrame = static_cast<int>(aurora::time::kMaximumTimeScale) * 4;
 }  // namespace
 
+bool decoupled_active() {
+    return getSettings().video.decoupleSimFromRender.getValue() &&
+           getSettings().game.enableFrameInterpolation.getValue() == FrameInterpMode::Off;
+}
+
 void initialize() {
     if (s_initialized) {
         return;
@@ -63,7 +68,10 @@ const FrameTiming& advance() {
     const float timeScale = aurora::time::scale();
     const bool interpolating =
         getSettings().game.enableFrameInterpolation.getValue() != FrameInterpMode::Off;
-    const bool separatePresentation = interpolating || timeScale != 1.0f;
+    // Decoupled mode also runs sim and presentation on separate paths: the sim catches up to the
+    // wall clock over multiple ticks while presentation paints at its own rate.
+    const bool decoupled = decoupled_active();
+    const bool separatePresentation = interpolating || timeScale != 1.0f || decoupled;
     out.interpolating = interpolating;
     out.separatePresentation = separatePresentation;
     s_fixedStepActive = separatePresentation;
@@ -74,25 +82,43 @@ const FrameTiming& advance() {
         return out;
     }
 
-    const auto simulationTarget = interpolating ? gameNow - kSimPeriodDuration : gameNow;
+    // Interpolation deliberately holds the sim one period behind `now`, so it always has a pair of
+    // snapshots to interpolate between. Decoupled mode has nothing to interpolate, so it catches
+    // the sim all the way up to the clock instead.
+    const auto simulationTarget =
+        decoupled ? gameNow : interpolating ? gameNow - kSimPeriodDuration : gameNow;
     if (timeScale == 0.f || nativeFrameGap > kAbnormalGapResetThreshold) {
-        s_currentSnapshotTime = simulationTarget;
-        out.numSimTicks = 0;
+        s_currentSnapshotTime = simulationTarget - kSimPeriodDuration;
+        out.numSimTicks = decoupled ? 1 : 0;
         return out;
     }
 
     int numSimTicks = 0;
     auto projectedSnapshotTime = s_currentSnapshotTime;
     while (numSimTicks < kMaxSimTicksPerFrame) {
-        const bool tickDue = interpolating ?
-                                 projectedSnapshotTime < simulationTarget :
-                                 projectedSnapshotTime + kSimPeriodDuration <= simulationTarget;
+        const bool tickDue = !decoupled && !interpolating ?
+                                 projectedSnapshotTime + kSimPeriodDuration <= simulationTarget :
+                                 projectedSnapshotTime < simulationTarget;
         if (!tickDue) {
             break;
         }
         projectedSnapshotTime += kSimPeriodDuration;
         numSimTicks++;
     }
+
+    if (decoupled) {
+        if (numSimTicks == 0) {
+            // Ahead of the wall clock (fast hardware, or the turbo key). Advance one tick anyway,
+            // and pull the snapshot back so it cannot drift arbitrarily far ahead of `now`.
+            s_currentSnapshotTime = simulationTarget - kSimPeriodDuration;
+            numSimTicks = 1;
+        } else if (projectedSnapshotTime < simulationTarget) {
+            // Hit the tick cap while still behind. Drop the outstanding debt rather than carrying
+            // it, so a heavy scene runs slow but never sprints to catch up once it lightens.
+            s_currentSnapshotTime = simulationTarget - kSimPeriodDuration * numSimTicks;
+        }
+    }
+
     out.numSimTicks = numSimTicks;
     return out;
 }
