@@ -511,8 +511,7 @@ static void log_build_info() {
     DuskLog.info("Platform: {}", BOREALIS_PLATFORM_NAME);
 }
 
-static void mods_init(const std::filesystem::path& mods_dir) {
-    // Mod search directories, highest priority first: user dir (--mods replaces it), then
+static void mods_init(const std::filesystem::path& mods_dir) {    // Mod search directories, highest priority first: user dir (--mods replaces it), then
     // mods/ next to the app, then install-bundled mods inside the app bundle.
     {
         std::vector<dusk::mods::ModSearchDir> modDirs;
@@ -729,6 +728,12 @@ int game_main(int argc, char* argv[]) {
         config.pauseOnFocusLost = dusk::getSettings().game.pauseOnFocusLost;
         config.imGuiInitCallback = &aurora_imgui_init_callback;
         config.allowTextureDumps = false;
+        // Seed the frame buffer scale before aurora initializes so the render targets are
+        // created at the configured size from the first frame. Applying it later (as the
+        // post-init call below still does for UI-driven changes) forces a mid-session resize,
+        // which recreates render targets from the game thread while the render worker may
+        // still hold the GL context.
+        VISetFrameBufferScale(dusk::getSettings().game.internalResolutionScale.getValue());
         auroraInfo = aurora_initialize(argc, argv, &config);
     }
 
@@ -750,8 +755,7 @@ int game_main(int argc, char* argv[]) {
         AuroraSetViewportPolicy(AURORA_VIEWPORT_STRETCH);
     }
     VISetFrameBufferScale(dusk::getSettings().game.internalResolutionScale.getValue());
-    switch (dusk::getSettings().game.resampler.getValue()) {
-    case dusk::Resampler::Area:
+    switch (dusk::getSettings().game.resampler.getValue()) {    case dusk::Resampler::Area:
         aurora_set_resampler(SAMPLER_AREA);
         break;
     case dusk::Resampler::Bilinear:
