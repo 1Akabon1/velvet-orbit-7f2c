@@ -26,7 +26,6 @@
 #include "helpers/string.hpp"
 #if TARGET_PC
 #include "dusk/mods/svc/stage.hpp"
-#include <format>
 #include <fmt/ranges.h>
 #endif
 
