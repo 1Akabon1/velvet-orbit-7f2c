@@ -556,11 +556,12 @@ include(cmake/ModSDK.cmake)
 if (DUSK_ENABLE_CODE_MODS AND CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     add_custom_target(dusklight_mods) # Aggregate target for all in-tree mods
     add_subdirectory(mods/template_mod)
-    add_subdirectory(mods/ao_mod)
-    add_subdirectory(mods/shadow_mod)
-    add_subdirectory(mods/window_demo)
     add_subdirectory(mods/flow_demo)
     add_subdirectory(mods/basic_cosmetics_mod)
+    # ao_mod, shadow_mod and window_demo are skipped on this fork: all are WebGPU demos
+    # (add_mod FEATURES webgpu), and our aurora renders through a hand-rolled GLES backend with
+    # Dawn deleted -- there is no wgpu device for them to draw into, and no AuroraDawnProvider.cmake
+    # for ModSDK to pull headers from. Re-enable if the mod SDK ever grows a GLES path.
 endif ()
 
 if (APPLE)
