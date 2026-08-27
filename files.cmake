@@ -1426,6 +1426,7 @@ set(DUSK_FILES
         src/dusk/autosave.cpp
         src/dusk/config.cpp
         src/dusk/config.hpp
+        src/dusk/crash_handler.cpp
         src/dusk/data.cpp
         src/dusk/data.hpp
         src/dusk/discord_presence.cpp

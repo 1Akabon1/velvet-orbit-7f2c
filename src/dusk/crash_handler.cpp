@@ -5,6 +5,7 @@
 #include "dusk/crash_handler.h"
 
 #include "dusk/logging.h"
+#include <borealis/log.hpp>
 #include "version.h"
 
 #include <atomic>
@@ -490,7 +491,7 @@ LONG WINAPI windowsHandler(EXCEPTION_POINTERS* ep) {
         return EXCEPTION_CONTINUE_SEARCH;
     }
     emit(kStderrFd, ep);
-    const int logFd = dusk::GetLogFileDescriptor();
+    const int logFd = borealis::log::file_descriptor();
     if (logFd >= 0) {
         emit(logFd, ep);
     }
@@ -905,7 +906,7 @@ void handler(int sig, siginfo_t* info, void* ucv) {
     }
 
     emit(kStderrFd, sig, info, frames, frameCount, pc);
-    const int logFd = dusk::GetLogFileDescriptor();
+    const int logFd = borealis::log::file_descriptor();
     if (logFd >= 0) {
         emit(logFd, sig, info, frames, frameCount, pc);
         ::fsync(logFd);
@@ -937,7 +938,7 @@ void onTerminate() {
         body = "no active exception";
     }
     writeTerminateMessage(kStderrFd, body, what);
-    writeTerminateMessage(dusk::GetLogFileDescriptor(), body, what);
+    writeTerminateMessage(borealis::log::file_descriptor(), body, what);
     if (g_prevTerminate != nullptr) {
         g_prevTerminate();
     }

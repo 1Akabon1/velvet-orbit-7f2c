@@ -49,6 +49,7 @@
 #include <borealis/crash.hpp>
 #include <borealis/io.hpp>
 #include <borealis/sentry.hpp>
+#include "dusk/crash_handler.h"
 #include <borealis/version.h>
 #include <filesystem>
 #include <system_error>
