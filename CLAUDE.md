@@ -11,10 +11,48 @@ handhelds**. The port **works and is in players' hands**: full game speed (sim l
 frameskips) on RK3326/Mali-G31 class hardware, correct picture (porcupine fixed), packaged as a
 PortMaster zip.
 
-## Current state — rebased onto latest upstream, device-verified, SHIPPING (2026-07-23)
+## Current state — Borealis-era rebase ready to ship (2026-09-02)
 
-Both bmdhacks `main`s carry our work rebased onto current upstream, verified on desktop **and on
-all of the user's devices**, and this is the build being shipped.
+- **Code tips:** parent `2b180c96f9` on TwilitRealm `main` `a775418c66`; aurora submodule `3fbacee`
+  = the squashed GLES carry plus Bullseye compatibility on encounter `main` `f8573d3`
+  **(aurora history deliberately collapsed — per-commit replay of the Dawn-era squashes was
+  unresolvable; old history preserved in `backup/pre-rebase-*` branches locally).**
+- **Upstream brought the Borealis UI migration** (game UI + sentry + logging now via borealis),
+  UiService v2, symgen v1.3.3, Wii-disc-image support, plus ~43 aurora commits (FIFO/command-processor
+  refactor, gfx/common module split, texture-replacement streaming, RenderTargetLayout).
+- **Desktop-verified: configure → full build → GLES boot → render → sim locked 30 Hz wall-clock →
+  graceful SIGTERM → mods load/unload → [gl-census] on shutdown.** The dArkOS cinematic crash was
+  reproduced in gdb and fixed by terminating finite NPC animation lists; all 698 active lists were
+  audited. The latest five-list defensive build is packaged but not separately device-verified.
+- **What the aurora carry keeps vs drops** (documented in the submodule commit message): keeps
+  lib/gl device + native vertex fetch + EFB present + our gx/command_processor decode engine (with
+  the LOAD_INDX fixes); does NOT carry upstream's span-Reader FIFO refactor, texture-replacement
+  streaming, or RenderTargetLayout/external-render-targets. Depth copies still gated off.
+- **Integration fixes in the parent** (commit `388bc3cc22`): decoupled clock folded into upstream's
+  rewritten `game_clock::advance()`/`FrameTiming` (`separatePresentation = interp || timescale ≠ 1 ||
+  decoupled`; debt-drop + force-one-tick kept); painter skip keys off `separatePresentation`;
+  crash_handler survives upstream's deletion of crash_reporting (`borealis::log::file_descriptor()`
+  replaces `dusk::GetLogFileDescriptor()`); float `internalResolutionScale` re-seeded before
+  `aurora_initialize` in the restructured `game_main`; WebGPU gfx service still disabled fork-side
+  (`window_demo` joined the skipped-mods list); `files.cmake` re-lists `crash_handler.cpp` (upstream
+  deleted it) and drops `http/http.hpp`.
+- **aurora compat shims added**: `ASSERT` → `AURORA_ASSERT` define in `lib/internal.hpp`
+  (upstream renamed; CHECK is NDEBUG-gated, ASSERT must not be); `aurora_set_timescale`/
+  `aurora_get_timescale` implemented in fork `lib/aurora.cpp` over upstream's `aurora::time`;
+  ByteBuffer lives in `lib/internal.hpp` now (fork's `clear()`/`reserve_extra()` survived there);
+  `AURORA_BUILD_TESTS` defaults OFF — the gx test stubs still target the Dawn-era C API.
+- **Local scratch:** aurora standalone build at `~/opencode-scratch/aurora-build`
+  (`-DAURORA_ENABLE_RMLUI=ON` — use it to test rmlui without a full game build).
+- Prior rebase lessons still apply: after any upstream rebase, **boot it**. This session's
+  compile-only-misses included the missing crash_handler include, the `android::` helper that no
+  longer exists upstream, and the reverted include/dolphin (OSGetNativeTime link errors).
+- Previous state (shipped 2026-07-23 payload, device-verified) — see git history of this file; the
+  `dusklight-ship` target, ELF-layout gate and the 2026-07-23 broken-zip forensics below still hold.
+
+Both bmdhacks `main`s carry our work rebased onto current upstream. The rebase is desktop-verified;
+the latest defensive NPC-list build still needs a device recheck before distribution.
+
+## Historical — pre-Borealis tips (2026-07-23, device-verified)
 
 - **Tips:** parent `cba8f403bc` on TwilitRealm `main`; aurora `0218f1d` on encounter `main`
   (`81f12f3`). Force-pushed after the rebase (history rewritten); everything since has been normal
@@ -118,20 +156,21 @@ dedicated worktrees (**`/home/bmd/dusklight-handoff`** + **`/home/bmd/aurora-han
   `bmdhacks/aurora@de97011` link in the TwilitRealm#1600 thread; the follow-up comment should carry
   fresh links. Local remotes: `origin` = bmdhacks in both repos, upstreams = `twilitrealm` /
   `encounter` (jckhng remotes removed).
-- Deliberately-untracked working files at repo root: this file, `RENDERING_NOTES.md` (living
-  investigation log — read it), `UPSTREAM_REPORT.md`, `run-dusklight.sh`, preserved `aurora-*.patch`
-  files, RenderDoc captures, the disc image.
+- Local scratch files at repo root include `RENDERING_NOTES.md` (living investigation log — read it),
+  `UPSTREAM_REPORT.md`, preserved `aurora-*.patch` files, RenderDoc captures, and the disc image.
 
 ## Directory map (outside this repo)
 
 - **TWO port mirrors exist — check which one you are asked to touch:**
-  - **`~/dev/ports/PortMaster-MV-New/ports/dusklight/`** — the mirror in use as of 2026-07-22.
-    Ports here are stored **unzipped** (no `dusklight.zip`; no sibling port has one), so there is
-    no distributable to rebuild — edit the files in place. Also carries `cover.png` /
-    `screenshot.png` and a payload `res/gamecontrollerdb.txt` the repo does not have (port-specific,
-    leave it).
-  - **`~/dev/ports/PortMaster-New/ports/dusklight/`** — the older mirror, still holding a
-    `dusklight.zip` (2026-07-21). Treat as stale unless told otherwise.
+  - **`~/dev/ports/PortMaster-New/ports/dusklight/`** — refreshed 2026-09-02 on the repo's
+    `dusklight` branch (ports/dusklight is untracked content; the dir was recreated from the
+    2026-07-21 zip and updated in place): ship binary `472b7d37…` + Borealis-era `res/`
+    synced, `dusklight.zip` rebuilt from the tree (40 files; only `runtime/` file shipped is
+    `config.json.default`; rollback binaries stay on disk and out of the zip). The latest
+    five-list defensive build is not yet device-verified. Also carries `cover.png`; the obsolete
+    payload-local `res/gamecontrollerdb.txt` was removed because PortMaster owns controller data.
+  - **`~/dev/ports/PortMaster-MV-New/ports/dusklight/`** — older working mirror (unzipped,
+    no zip). Stale unless told otherwise.
   Shared layout: `Dusklight.sh` (launcher), `gameinfo.xml`, `port.json`, `README.md`, and payload
   `dusklight/`:
   `dusklight.aarch64` (stripped game binary; statically links aurora + turbojpeg — Dawn is gone),
@@ -144,8 +183,9 @@ dedicated worktrees (**`/home/bmd/dusklight-handoff`** + **`/home/bmd/aurora-han
   If working in the zipped mirror, rebuild the zip after any payload/launcher change (blanket
   runtime exclusion, then re-add the one shipped file):
   `cd ~/dev/ports/PortMaster-New/ports/dusklight && rm -f dusklight.zip && zip -qr dusklight.zip
-  Dusklight.sh gameinfo.xml port.json README.md dusklight -x 'dusklight/assets/*'
-  'dusklight/runtime/*' && zip -q dusklight.zip dusklight/runtime/TwilitRealm/Dusklight/config.json.default`
+  Dusklight.sh gameinfo.xml port.json README.md cover.png dusklight -x 'dusklight/assets/*'
+  'dusklight/runtime/*' 'dusklight/*.prev-*' && zip -q dusklight.zip
+  dusklight/runtime/TwilitRealm/Dusklight/config.json.default`
   What ships is **distributed in the field** (a stranger's crash report has already come in) — treat
   it as a release artifact: only device-verified binaries go in.
   Quick check that a payload binary came from the current tree, without needing a build ID match:
@@ -311,11 +351,16 @@ some `webgpu`-named files and symbols survive as the GL device layer — the nam
   chroot owns its own `CMakePresets.json`, launcher scripts and `build/`). Build with
   `cmake --build build/linux-clang-relwithdebinfo --target dusklight-ship -j`.
 - **The chroot needs an explicit toolchain: `clang++` there is clang-11.** It also has clang-16 and
-  clang-19, and only libstdc++ 10 (no libc++, no newer GCC) — libstdc++ 10 has neither
-  `std::bit_cast` nor the `std::ranges` algorithms that current aurora uses, so a bare
-  `cmake --preset` produces a tree that will not compile (`system_info.cpp`, `gfx/common.cpp`).
-  **This lived only in `CMakeCache.txt` and was lost when the cache was deleted (2026-07-23);
-  record whatever the working configure line is here, not in a cache.**
+  clang-19, and only libstdc++ 10 (no libc++, no newer GCC) — libstdc++ 10 lacks `std::bit_cast`
+  plus a few other C++20 pieces, so `cmake/std20_compat.hpp` is force-included game-wide by the root
+  CMakeLists (no-ops on newer toolchains). String `starts_with` must be `rfind(x, 0)` and std
+  containers need `count()` instead of `contains()` — absl/nlohmann/cxxopts `contains` are fine.
+  The working configure line (build.sh does this; recorded here so a cache wipe can't lose it):
+  `cmake -B build/linux-clang-relwithdebinfo -G Ninja -DCMAKE_C_COMPILER=clang-19
+  -DCMAKE_CXX_COMPILER=clang++-19 -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDUSK_ENABLE_CODE_MODS=ON
+  -DAURORA_SDL3_PROVIDER=vendor` (no system SDL3 on Bullseye — vendor provider builds the
+  `~/SDL` SDL 3.5.0 tree; borealis::update needs `apt install libcurl4-openssl-dev`; nod needs
+  rustup — already installed, `rustup default stable` if the proxy complains).
 - `rsync -a` preserves host mtimes, so a synced file can look *older* than the chroot's
   `build.ninja` and ninja will silently skip reconfiguring (a new target then reads as
   `ninja: error: unknown target`). Run `cmake --preset …` explicitly, or `touch` the file, after
