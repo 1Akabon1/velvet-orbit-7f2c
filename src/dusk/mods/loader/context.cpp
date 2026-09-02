@@ -19,7 +19,7 @@ const char* mod_id_from_context(ModContext* context) {
 }
 
 bool is_safe_resource_path(std::string_view path) {
-    if (path.empty() || path.starts_with('/') || path.starts_with('\\') ||
+    if (path.empty() || path.rfind('/', 0) == 0 || path.rfind('\\', 0) == 0 ||
         path.find(':') != std::string_view::npos)
     {
         return false;

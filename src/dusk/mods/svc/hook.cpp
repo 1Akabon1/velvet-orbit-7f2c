@@ -156,7 +156,7 @@ bool erase_callbacks(HookSlot& slot, ModContext* context) {
 // Once a hook is installed, funchook has patched the target's entry: its bytes lead to the
 // detour, not the function, so canonicalization must stop there.
 [[maybe_unused]] bool installed_target(void* addr) {
-    return s_installed.contains(reinterpret_cast<uintptr_t>(addr));
+    return s_installed.count(reinterpret_cast<uintptr_t>(addr)) != 0;
 }
 
 // Follow E9/FF25 chains to skip MSVC incremental-link and import stubs.

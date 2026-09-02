@@ -157,7 +157,7 @@ std::optional<CachedImage> load_mod_image(std::string_view idAndPath, std::strin
 }
 
 std::optional<aurora::rmlui::RuntimeTexture> mod_texture_provider(std::string_view source) {
-    if (!source.starts_with(kSourcePrefix)) {
+    if (source.rfind(kSourcePrefix, 0) != 0) {
         return std::nullopt;
     }
 

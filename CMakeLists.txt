@@ -35,6 +35,14 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 set(CMAKE_COLOR_DIAGNOSTICS ON)
 
+# libstdc++ 10 (Bullseye chroot) lacks some C++20 library pieces; the compat
+# header no-ops on newer toolchains.
+if(MSVC)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/FI${CMAKE_CURRENT_LIST_DIR}/cmake/std20_compat.hpp>")
+else()
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-include${CMAKE_CURRENT_LIST_DIR}/cmake/std20_compat.hpp>")
+endif()
+
 # Folder-based instead of target-based organization
 # in Visual Studio and Xcode generators
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)

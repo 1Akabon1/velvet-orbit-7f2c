@@ -71,7 +71,7 @@ ModResult register_service(const char* serviceId, const uint16_t majorVersion,
     }
 
     const auto key = service_key(serviceId, majorVersion);
-    if (s_services.contains(key)) {
+    if (s_services.count(key) != 0) {
         DuskLog.error("[{}] duplicate service '{}@{}'", mod_id(provider), serviceId, majorVersion);
         return MOD_CONFLICT;
     }

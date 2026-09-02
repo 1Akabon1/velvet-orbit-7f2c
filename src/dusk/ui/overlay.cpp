@@ -79,7 +79,7 @@ Rml::Element* create_toast(Rml::Element* parent, const Toast& toast) {
     }
     {
         auto* heading = append(elem, "heading");
-        if (toast.title.starts_with("<")) {
+        if (toast.title.rfind("<", 0) == 0) {
             heading->SetInnerRML(toast.title);
         } else {
             auto* span = append(heading, "span");
@@ -99,7 +99,7 @@ Rml::Element* create_toast(Rml::Element* parent, const Toast& toast) {
     }
     {
         auto* message = append(elem, "message");
-        if (toast.content.starts_with("<")) {
+        if (toast.content.rfind("<", 0) == 0) {
             message->SetInnerRML(toast.content);
         } else {
             auto* span = append(message, "span");

@@ -276,7 +276,7 @@ bool parse_resource(const void* data, uint16_t group, ResourceInfo& out) {
 
 const GraphRecord* graph_for_node(uint16_t group, uint16_t index, bool requireCommitted) {
     for (const auto& [handle, graph] : s_graphs) {
-        if (graph.group == group && graph.nodes.contains(index) &&
+        if (graph.group == group && graph.nodes.count(index) != 0 &&
             (!requireCommitted || graph.committed))
         {
             return &graph;
@@ -287,7 +287,7 @@ const GraphRecord* graph_for_node(uint16_t group, uint16_t index, bool requireCo
 
 const GraphRecord* graph_for_edge(uint16_t group, uint16_t index, bool requireCommitted) {
     for (const auto& [handle, graph] : s_graphs) {
-        if (graph.group == group && graph.edges.contains(index) &&
+        if (graph.group == group && graph.edges.count(index) != 0 &&
             (!requireCommitted || graph.committed))
         {
             return &graph;
@@ -429,7 +429,7 @@ bool node_resolves(const ResourceInfo& resource, const FlowNodeData& node) {
                 messageIndex < resource.entryCount :
                 customMessage != s_messages.end() &&
                     customMessage->second->group == resource.group &&
-                    customMessage->second->variants.contains(active_language());
+                    customMessage->second->variants.count(active_language()) != 0;
         return messageValid && target_in_resource(resource, read_bits<uint16_t>(node.bytes + 4));
     }
     case 2: {
@@ -1371,7 +1371,7 @@ ModResult register_message(ModContext* context, uint16_t group, const MessageVar
         if (read_bits<uint32_t>(input.entry.bytes) != 0 ||
             read_bits<uint16_t>(input.entry.bytes + 4) != 0 ||
             !flow::valid_encoded_text(input.text, input.text_size) ||
-            message->variants.contains(input.language))
+            message->variants.count(input.language) != 0)
         {
             return MOD_INVALID_ARGUMENT;
         }

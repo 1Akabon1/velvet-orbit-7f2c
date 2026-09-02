@@ -131,7 +131,7 @@ std::string_view strip_query(std::string_view path) noexcept {
 }
 
 std::optional<u8> parse_item_no(std::string_view text) noexcept {
-    if (text.starts_with("0x") || text.starts_with("0X")) {
+    if (text.rfind("0x", 0) == 0 || text.rfind("0X", 0) == 0) {
         text.remove_prefix(2);
     }
     unsigned value = 0;
@@ -191,12 +191,12 @@ std::optional<u8> b_button_item() noexcept {
 }
 
 std::optional<u8> item_for_source(std::string_view source) noexcept {
-    if (!source.starts_with(kSourcePrefix)) {
+    if (source.rfind(kSourcePrefix, 0) != 0) {
         return std::nullopt;
     }
 
     std::string_view path = strip_query(source.substr(kSourcePrefix.size()));
-    if (path.starts_with("item/")) {
+    if (path.rfind("item/", 0) == 0) {
         path.remove_prefix(5);
         const auto itemNo = parse_item_no(path);
         if (itemNo && is_valid_icon_item(*itemNo)) {
@@ -725,7 +725,7 @@ std::optional<aurora::rmlui::RuntimeTexture> icon_provider(std::string_view sour
 }
 
 std::optional<aurora::rmlui::RuntimeTexture> meter_texture_provider(std::string_view source) {
-    if (!source.starts_with(kMeterSourcePrefix)) {
+    if (source.rfind(kMeterSourcePrefix, 0) != 0) {
         return std::nullopt;
     }
 

@@ -220,7 +220,7 @@ void List::apply_items(std::vector<Item> items, const std::optional<SnapshotFocu
     if (focusState.owned && !mRows.empty()) {
         uint64_t targetKey =
             mRows[std::min(focusState.index, static_cast<int>(mRows.size()) - 1)]->key;
-        if (focusState.key && mRowsByKey.contains(*focusState.key)) {
+        if (focusState.key && mRowsByKey.count(*focusState.key) != 0) {
             targetKey = *focusState.key;
         }
         request_focus(targetKey, false);

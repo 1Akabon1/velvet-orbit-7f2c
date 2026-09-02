@@ -138,7 +138,7 @@ const LoadedMod* find_static_conflict(
 void register_static_textures(LoadedMod& mod, ModTextureRecord& record) {
     std::vector<std::string> candidates;
     for (const auto& file : mod.bundle->getFileNames()) {
-        if (!file.starts_with("textures/") || !has_replacement_extension(file)) {
+        if (file.rfind("textures/", 0) != 0 || !has_replacement_extension(file)) {
             continue;
         }
         auto filename = final_path_component(file);

@@ -30,7 +30,7 @@ ActionBindsMap& getActionBinds() {
 bool isActionBound(ActionBinds action, u32 port) {
     auto& actionBinds = getActionBinds();
     // Check to make sure action is properly bound
-    if (!actionBinds.contains(action)) {
+    if (actionBinds.count(action) == 0) {
         return false;
     }
 

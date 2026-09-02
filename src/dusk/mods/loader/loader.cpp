@@ -159,7 +159,7 @@ NativeLocateResult locate_native_runtime(ModBundle& bundle) {
                     name),
             };
         }
-        if (!name.starts_with(k_nativeLibDir)) {
+        if (name.rfind(k_nativeLibDir, 0) != 0) {
             continue;
         }
 
@@ -175,7 +175,7 @@ NativeLocateResult locate_native_runtime(ModBundle& bundle) {
             }
         }
 
-        if (!k_nativePlatform.empty() && name.starts_with(platformPrefix)) {
+        if (!k_nativePlatform.empty() && name.rfind(platformPrefix, 0) == 0) {
             const std::string_view relativeName{
                 name.data() + platformPrefix.size(), name.size() - platformPrefix.size()};
             if (!is_safe_resource_path(relativeName)) {
@@ -586,7 +586,7 @@ void ModLoader::load_native(
 
         const std::string platformPrefix = fmt::format("{}{}/", k_nativeLibDir, k_nativePlatform);
         for (const auto& entry : runtimeEntries) {
-            if (!entry.starts_with(platformPrefix)) {
+            if (entry.rfind(platformPrefix, 0) != 0) {
                 continue;
             }
             const std::string_view relativeName{

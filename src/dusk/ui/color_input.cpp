@@ -153,7 +153,7 @@ int hex_digit(char value) {
 }
 
 std::optional<Rml::Colourb> parse_color(std::string_view value, bool alpha) {
-    if (value.starts_with('#')) {
+    if (value.rfind('#', 0) == 0) {
         value.remove_prefix(1);
     }
     if (value.size() != 6 && (!alpha || value.size() != 8)) {

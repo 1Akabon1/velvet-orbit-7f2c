@@ -93,7 +93,7 @@ public:
             .first->second;
     }
 
-    bool contains(uint32_t giveTag) const { return mChecks.contains(giveTag); }
+    bool contains(uint32_t giveTag) const { return mChecks.count(giveTag) != 0; }
 
     void erase(uint32_t giveTag) { mChecks.erase(giveTag); }
 

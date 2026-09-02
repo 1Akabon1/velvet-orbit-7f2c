@@ -68,12 +68,12 @@ void claim_overlay_path(std::unordered_map<std::string, const LoadedMod*>& claim
 void find_overlay_files(std::vector<AuroraOverlayFile>& files, LoadedMod& mod,
     std::unordered_map<std::string, const LoadedMod*>& claims) {
     for (const auto& file : mod.bundle->getFileNames()) {
-        if (!file.starts_with("overlay/")) {
+        if (file.rfind("overlay/", 0) != 0) {
             continue;
         }
 
         auto overlayPath = file.substr("overlay/"s.size());
-        assert(!overlayPath.starts_with('/'));
+        assert(overlayPath.rfind('/', 0) != 0);
         overlayPath.insert(0, "/");
 
         const auto size = mod.bundle->getFileSize(file);
@@ -259,7 +259,7 @@ bool is_valid_disc_path(const char* discPath) {
         return false;
     }
     const std::string_view path{discPath};
-    return path.starts_with('/') && is_safe_resource_path(path.substr(1));
+    return path.rfind('/', 0) == 0 && is_safe_resource_path(path.substr(1));
 }
 
 ModResult overlay_add_file(

@@ -21,7 +21,7 @@ GameModeManager::GameModeManager() {
 void GameModeManager::setGameModeToPrevious() {
     // Restore the previously selected game mode if still registered.
     GameModeId id = getSettings().game.lastSelectedGameModeId;
-    if (!mRegisteredGameModes.contains(id)) {
+    if (mRegisteredGameModes.count(id) == 0) {
         setCurrentGameMode(kVanillaGameModeId);
         return;
     }
@@ -36,7 +36,7 @@ void GameModeManager::registerGameMode(const GameMode& gameMode) {
         Log.fatal("No display name specified for game mode {}", gameMode.getId());
     }
 
-    if (mRegisteredGameModes.contains(gameMode.getId())) {
+    if (mRegisteredGameModes.count(gameMode.getId()) != 0) {
         Log.warn("Attempting to re-register existing game mode {}", gameMode.getId());
         return;
     }
@@ -66,7 +66,7 @@ bool GameModeManager::setCurrentGameMode(const GameModeId& id) {
     if (mCurrentGameModeId == id) {
         return true;
     }
-    if (!mRegisteredGameModes.contains(id)) {
+    if (mRegisteredGameModes.count(id) == 0) {
         Log.warn("Attempting to configure unknown game mode {}", id);
         return false;
     }
