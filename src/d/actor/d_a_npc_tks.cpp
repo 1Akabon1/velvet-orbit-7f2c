@@ -839,7 +839,7 @@ void daNpcTks_c::playMotion() {
     daNpcF_anmPlayData dat6b = {ANM_WAIT_A, 4.0f, 0};
     daNpcF_anmPlayData* pDat6[2] = {&dat6a, &dat6b};
     daNpcF_anmPlayData dat7 = {ANM_WALK_A, 4.0f, 1};
-    daNpcF_anmPlayData* pDat7[1] = {&dat7};
+    daNpcF_anmPlayData* pDat7[2] = {&dat7, NULL};
 
     daNpcF_anmPlayData** ppDat[8] = {
         pDat0,
