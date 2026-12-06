@@ -1,0 +1,51 @@
+name: R36S PortMaster (aarch64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [r36s-lowmem]
+
+# Needs a native arm64 runner (free for PUBLIC repositories). On a private repo, use a
+# larger arm64 runner or make the fork public (no game data is stored in this repo).
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Apply R36S grow-on-demand patch to aurora
+        run: |
+          set -e
+          P="$PWD/patches/r36s/0001-aurora-grow-on-demand-rings.patch"
+          if git -C extern/aurora apply --check "$P"; then
+            git -C extern/aurora apply "$P"
+          elif git -C extern/aurora apply --reverse --check "$P"; then
+            echo "patch already applied"
+          else
+            echo "::error::patch does not apply to the pinned aurora commit"; exit 1
+          fi
+          git -C extern/aurora log -1 --format='aurora @ %h'
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-r36s-${{ github.sha }}
+          restore-keys: ccache-r36s-
+
+      - name: Build in debian:bullseye (glibc 2.31, maintainers' recipe)
+        run: |
+          mkdir -p "$HOME/.ccache"
+          docker run --rm -v "$PWD:/work" -v "$HOME/.ccache:/ccache" -w /work \
+            debian:bullseye bash ci/r36s/build-in-container.sh
+
+      - name: Package for PortMaster + release gates
+        run: ci/r36s/package.sh build/r36s artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dusklight-r36s-portmaster
+          path: artifacts/*

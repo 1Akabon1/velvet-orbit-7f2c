@@ -1,0 +1,278 @@
+diff --git a/lib/gfx/common.cpp b/lib/gfx/common.cpp
+index a47c1accc..1291e4206 100644
+--- a/lib/gfx/common.cpp
++++ b/lib/gfx/common.cpp
+@@ -28,6 +28,7 @@
+ #include <algorithm>
+ #include <array>
+ #include <atomic>
++#include "ring_sizing.hpp"
+ #include <chrono>
+ #include <deque>
+ #include <mutex>
+@@ -196,11 +197,16 @@ struct FrameBufferSet {
+   gl::Buffer uniform;
+   gl::Buffer index;
+   gl::GLsync fence = nullptr; // GPU-done marker for this set's last frame; waited before reuse
++  // Ring buffers replaced by a bigger one mid-frame (grow-on-demand). Draws already submitted this
++  // frame may still read them, so they are destroyed only after this slot's fence is waited.
++  std::vector<gl::Buffer> retired;
+ };
+ static std::array<FrameBufferSet, FrameSlotCount> g_frameBufferSets;
+ 
+ // Point the active per-frame ring aliases at slot `slot`'s owned buffer set. Worker thread only.
++static size_t g_activeFrameSlot = 0; // worker thread only
+ static void select_frame_buffers(size_t slot) {
++  g_activeFrameSlot = slot;
+   auto& set = g_frameBufferSets[slot];
+   g_vertexBuffer = set.vertex;
+   g_uniformBuffer = set.uniform;
+@@ -237,8 +243,15 @@ static void wait_frame_buffer_fence(size_t slot) {
+ // unique mesh (by content hash) and referenced every subsequent frame.
+ gl::Buffer g_nativeVertexCacheBuffer;
+ gl::Buffer g_nativeIndexCacheBuffer;
+-static constexpr uint64_t NativeGeomVertexCacheSize = 24ull * 1024 * 1024;
+-static constexpr uint64_t NativeGeomIndexCacheSize = 4ull * 1024 * 1024;
++static constexpr uint64_t NativeGeomVertexCacheMax = 24ull * 1024 * 1024;
++static constexpr uint64_t NativeGeomIndexCacheMax = 4ull * 1024 * 1024;
++// Current capacities (recording thread owned; the worker is told the size when it (re)creates the
++// GL buffers). Start small and double when the cache is exhausted -- see ring_sizing.hpp.
++static uint64_t s_nativeVertexCap = ring_sizing::InitialNativeVertex;
++static uint64_t s_nativeIndexCap = ring_sizing::InitialNativeIndex;
++static bool s_nativeVertexExhausted = false;
++static bool s_nativeIndexExhausted = false;
++static std::atomic<bool> s_nativeCacheReady{false}; // GL cache buffers exist (worker-created)
+ // Bump-allocator cursors; on exhaustion the whole cache is reset (deferred to a frame
+ // boundary). The generation counter bumps on each reset so CPU-side content maps can
+ // drop entries that point at now-recycled ranges.
+@@ -1331,18 +1344,31 @@ void initialize() {
+     gl::make_render_current();
+     // Per-frame ring: one persistent-mapped set per frame slot (double-buffered, fenced on reuse --
+     // see FrameBufferSet). select_frame_buffers points the active aliases at slot 0 for the first frame.
++    const bool fullRings = ring_sizing::full_rings_requested();
++    if (fullRings) {
++      s_nativeVertexCap = NativeGeomVertexCacheMax;
++      s_nativeIndexCap = NativeGeomIndexCacheMax;
++    }
+     for (auto& set : g_frameBufferSets) {
+-      set.vertex = gl::create_buffer(gl::GL_ARRAY_BUFFER, VertexBufferSize, true, /*persistent=*/true);
+-      set.uniform = gl::create_buffer(gl::GL_UNIFORM_BUFFER, UniformBufferSize, true, /*persistent=*/true);
+-      set.index = gl::create_buffer(gl::GL_ELEMENT_ARRAY_BUFFER, IndexBufferSize, true, /*persistent=*/true);
++      set.vertex = gl::create_buffer(gl::GL_ARRAY_BUFFER, fullRings ? VertexBufferSize : ring_sizing::InitialVertex,
++                                     true, /*persistent=*/true);
++      set.uniform = gl::create_buffer(gl::GL_UNIFORM_BUFFER, fullRings ? UniformBufferSize : ring_sizing::InitialUniform,
++                                      true, /*persistent=*/true);
++      set.index = gl::create_buffer(gl::GL_ELEMENT_ARRAY_BUFFER, fullRings ? IndexBufferSize : ring_sizing::InitialIndex,
++                                    true, /*persistent=*/true);
+     }
++    Log.info("[ring] {} rings: vertex {} KiB, uniform {} KiB, index {} KiB x{} slots; native cache {}+{} KiB",
++             fullRings ? "full-size" : "grow-on-demand", g_frameBufferSets[0].vertex.size / 1024,
++             g_frameBufferSets[0].uniform.size / 1024, g_frameBufferSets[0].index.size / 1024, FrameSlotCount,
++             s_nativeVertexCap / 1024, s_nativeIndexCap / 1024);
+     select_frame_buffers(0);
+     // The storage-fetch path is dead (native vertex fetch only); no g_storageBuffer.
+     // Native geom cache is a single shared buffer (all frames read the same hashed offsets, so it
+     // cannot be double-buffered) and is only ever appended at fresh offsets, so it stays on the
+     // glBufferSubData path -- no persistent-map reuse hazard to fence.
+-    g_nativeVertexCacheBuffer = gl::create_buffer(gl::GL_ARRAY_BUFFER, NativeGeomVertexCacheSize, true);
+-    g_nativeIndexCacheBuffer = gl::create_buffer(gl::GL_ELEMENT_ARRAY_BUFFER, NativeGeomIndexCacheSize, true);
++    g_nativeVertexCacheBuffer = gl::create_buffer(gl::GL_ARRAY_BUFFER, s_nativeVertexCap, true);
++    g_nativeIndexCacheBuffer = gl::create_buffer(gl::GL_ELEMENT_ARRAY_BUFFER, s_nativeIndexCap, true);
++    s_nativeCacheReady.store(true, std::memory_order_release);
+     clear::init_program();
+     webgpu::create_frame_targets();
+   });
+@@ -1418,6 +1444,10 @@ void shutdown() {
+   g_storageBuffer = {};
+   g_nativeVertexCacheBuffer = {};
+   g_nativeIndexCacheBuffer = {};
++  s_nativeCacheReady.store(false, std::memory_order_release);
++  s_nativeVertexCap = ring_sizing::InitialNativeVertex;
++  s_nativeIndexCap = ring_sizing::InitialNativeIndex;
++  s_nativeVertexExhausted = s_nativeIndexExhausted = false;
+   s_nativeVertexCacheOffset = 0;
+   s_nativeIndexCacheOffset = 0;
+   s_nativeGeomCacheResetPending = false;
+@@ -1470,6 +1500,33 @@ bool begin_frame() {
+     s_nativeVertexCacheOffset = 0;
+     s_nativeIndexCacheOffset = 0;
+     ++s_nativeGeomCacheGeneration;
++    // The cache is empty now, so growing it costs nothing extra: if it filled up, double the buffer
++    // that ran out (up to its ceiling). The recreate runs on the worker, FIFO-ordered after every
++    // frame that read the old buffer and before the first upload of the new generation.
++    const uint64_t newV = s_nativeVertexExhausted
++                              ? ring_sizing::grown_capacity(s_nativeVertexCap, s_nativeVertexCap + 1, NativeGeomVertexCacheMax)
++                              : s_nativeVertexCap;
++    const uint64_t newI = s_nativeIndexExhausted
++                              ? ring_sizing::grown_capacity(s_nativeIndexCap, s_nativeIndexCap + 1, NativeGeomIndexCacheMax)
++                              : s_nativeIndexCap;
++    s_nativeVertexExhausted = s_nativeIndexExhausted = false;
++    if (newV != s_nativeVertexCap || newI != s_nativeIndexCap) {
++      const bool growV = newV != s_nativeVertexCap;
++      const bool growI = newI != s_nativeIndexCap;
++      s_nativeVertexCap = newV;
++      s_nativeIndexCap = newI;
++      Log.info("[ring] native geometry cache exhausted; growing to {}+{} KiB", newV / 1024, newI / 1024);
++      render_worker::enqueue_work([growV, growI, newV, newI] {
++        if (growV) {
++          gl::destroy_buffer(g_nativeVertexCacheBuffer); // GL defers the delete until in-flight draws finish
++          g_nativeVertexCacheBuffer = gl::create_buffer(gl::GL_ARRAY_BUFFER, newV, true);
++        }
++        if (growI) {
++          gl::destroy_buffer(g_nativeIndexCacheBuffer);
++          g_nativeIndexCacheBuffer = gl::create_buffer(gl::GL_ELEMENT_ARRAY_BUFFER, newI, true);
++        }
++      });
++    }
+   }
+ 
+   // Per-frame data goes into the packet's ByteBuffers, uploaded to the GL ring buffers with
+@@ -1498,6 +1555,10 @@ bool begin_frame() {
+     // used them before the worker starts memcpy'ing new data into the coherent mapping (immutable
+     // storage has no implicit orphaning). Then make this slot's set the active ring for the frame.
+     wait_frame_buffer_fence(frameSlot);
++    for (auto& old : g_frameBufferSets[frameSlot].retired) {
++      gl::destroy_buffer(old);
++    }
++    g_frameBufferSets[frameSlot].retired.clear();
+     select_frame_buffers(frameSlot);
+     webgpu::gpu_prof::frame_begin();
+   });
+@@ -1654,6 +1715,37 @@ static void upload_op_data(FramePacket& frame, const FrameOp& op) {
+     }
+     gl::upload_buffer(buffer, from, src.data() + from, to - from);
+   };
++  // Grow-on-demand: if the frame's data so far no longer fits this slot's ring, replace the ring with a
++  // bigger one BEFORE uploading. The new buffer gets the whole [0, hw) range from the CPU copy
++  // (done = 0); draws submitted earlier this frame keep reading the old buffer, which is retired
++  // and only destroyed after this slot's fence (see begin-frame work). Ranges stay valid because
++  // offsets are positions in the same CPU-side stream.
++  {
++    auto& set = g_frameBufferSets[g_activeFrameSlot];
++    const auto grow = [&](gl::Buffer& slotBuf, gl::Buffer& alias, gl::GLenum target, uint32_t need, uint64_t ceiling,
++                          uint32_t& copied, const char* name) {
++      if (slotBuf.id == 0 || need <= slotBuf.size) {
++        return;
++      }
++      const uint64_t cap = ring_sizing::grown_capacity(slotBuf.size, need, ceiling);
++      if (cap <= slotBuf.size) {
++        return; // already at the ceiling: upload_range clamps as before
++      }
++      gl::Buffer grown = gl::create_buffer(target, cap, true, /*persistent=*/true);
++      if (grown.id == 0) {
++        return;
++      }
++      Log.info("[ring] {} ring (slot {}) grew {} -> {} KiB (frame needs {} KiB)", name, g_activeFrameSlot,
++               slotBuf.size / 1024, cap / 1024, need / 1024);
++      set.retired.push_back(slotBuf);
++      slotBuf = grown;
++      alias = grown;
++      copied = 0;
++    };
++    grow(set.vertex, g_vertexBuffer, gl::GL_ARRAY_BUFFER, hw.verts, VertexBufferSize, done.verts, "vertex");
++    grow(set.uniform, g_uniformBuffer, gl::GL_UNIFORM_BUFFER, hw.uniforms, UniformBufferSize, done.uniforms, "uniform");
++    grow(set.index, g_indexBuffer, gl::GL_ELEMENT_ARRAY_BUFFER, hw.indices, IndexBufferSize, done.indices, "index");
++  }
+   upload_range(g_vertexBuffer, frame.verts, done.verts, hw.verts);
+   upload_range(g_uniformBuffer, frame.uniforms, done.uniforms, hw.uniforms);
+   upload_range(g_indexBuffer, frame.indices, done.indices, hw.indices);
+@@ -2121,24 +2213,28 @@ static bool ensure_native_geom_cache_buffers() {
+   // The persistent native-geometry GL cache buffers are created on the worker in
+   // initialize(). If they exist, push_native_cached_* uploads into them; otherwise the
+   // caller falls back to the per-frame ring (e.g. the single-threaded pre-init window).
+-  return g_nativeVertexCacheBuffer && g_nativeIndexCacheBuffer;
++  return s_nativeCacheReady.load(std::memory_order_acquire);
+ }
+ 
+ // Bump-allocate `length` bytes from a persistent cache buffer and upload the data on the
+ // render worker (FIFO-ordered after prior submits, so it never races a prior frame's reads).
+-static std::pair<Range, bool> push_native_cached(const gl::Buffer& buffer, uint32_t& cursor, uint64_t limit,
++static std::pair<Range, bool> push_native_cached(bool vertex, uint32_t& cursor, uint64_t limit, bool& exhausted,
+                                                  const uint8_t* data, size_t length) {
+   const uint32_t offset = static_cast<uint32_t>(AURORA_ALIGN(cursor, 4));
+   const size_t alignedSize = AURORA_ALIGN(length, 4);
+   if (static_cast<uint64_t>(offset) + alignedSize > limit) {
++    exhausted = true; // drives grow-on-reset in begin_frame
+     return {{}, false};
+   }
+   // The GL upload must run on the render worker (it owns the context). The copy keeps the
+   // data alive until the worker executes the glBufferSubData.
+   std::vector<uint8_t> copy(alignedSize);
+   memcpy(copy.data(), data, length);
+-  render_worker::enqueue_work(
+-      [buffer, offset, copy = std::move(copy)] { gl::upload_buffer(buffer, offset, copy.data(), copy.size()); });
++  // The buffer is looked up when the worker runs the upload (not captured): the cache may be recreated
++  // bigger at a reset, and FIFO order guarantees this runs after that recreate.
++  render_worker::enqueue_work([vertex, offset, copy = std::move(copy)] {
++    gl::upload_buffer(vertex ? g_nativeVertexCacheBuffer : g_nativeIndexCacheBuffer, offset, copy.data(), copy.size());
++  });
+   cursor = offset + static_cast<uint32_t>(alignedSize);
+   return {Range{offset, static_cast<uint32_t>(length)}, true};
+ }
+@@ -2147,15 +2243,14 @@ std::pair<Range, bool> push_native_cached_verts(const uint8_t* data, size_t leng
+   if (!ensure_native_geom_cache_buffers()) {
+     return {{}, false};
+   }
+-  return push_native_cached(g_nativeVertexCacheBuffer, s_nativeVertexCacheOffset, NativeGeomVertexCacheSize, data,
+-                            length);
++  return push_native_cached(true, s_nativeVertexCacheOffset, s_nativeVertexCap, s_nativeVertexExhausted, data, length);
+ }
+ 
+ std::pair<Range, bool> push_native_cached_indices(const uint8_t* data, size_t length) {
+   if (!ensure_native_geom_cache_buffers()) {
+     return {{}, false};
+   }
+-  return push_native_cached(g_nativeIndexCacheBuffer, s_nativeIndexCacheOffset, NativeGeomIndexCacheSize, data, length);
++  return push_native_cached(false, s_nativeIndexCacheOffset, s_nativeIndexCap, s_nativeIndexExhausted, data, length);
+ }
+ 
+ void request_native_geometry_cache_reset() noexcept { s_nativeGeomCacheResetPending = true; }
+diff --git a/lib/gfx/ring_sizing.hpp b/lib/gfx/ring_sizing.hpp
+new file mode 100644
+index 000000000..6fa98f2bb
+--- /dev/null
++++ b/lib/gfx/ring_sizing.hpp
+@@ -0,0 +1,43 @@
++#pragma once
++
++#include <cstdint>
++#include <cstdlib>
++
++// Sizing policy for the GPU-side per-frame rings and the native-geometry caches.
++//
++// On Mali (R36S / RK3326, 384 MiB usable) these buffers are committed up front: libmali reported
++// 90 MiB of "Buffer" memory immediately after context creation, nearly all of it these rings and
++// caches, while a frame typically uses a small fraction of them. They now START small and GROW on
++// demand up to the original ceilings (VertexBufferSize & co. in common.hpp, which also remain the
++// CPU-side recording ceilings). They never shrink, so there is no allocate/free oscillation.
++//
++// AURORA_FULL_RINGS=1 restores the previous fixed full-size allocation (kill switch).
++namespace aurora::gfx::ring_sizing {
++
++inline constexpr uint64_t MiB = 1024ull * 1024ull;
++
++inline constexpr uint64_t InitialVertex = 2 * MiB;       // ceiling VertexBufferSize (5 MiB)
++inline constexpr uint64_t InitialUniform = 4 * MiB;      // ceiling UniformBufferSize (24 MiB)
++inline constexpr uint64_t InitialIndex = 1 * MiB;        // ceiling IndexBufferSize (2 MiB)
++inline constexpr uint64_t InitialNativeVertex = 8 * MiB; // ceiling 24 MiB
++inline constexpr uint64_t InitialNativeIndex = 1 * MiB;  // ceiling 4 MiB
++
++// Capacity a buffer of `cap` bytes must grow to so that it holds `need` bytes: doubles until it
++// fits, never above `ceiling`. Returns `cap` unchanged when it already fits (or is at the ceiling).
++constexpr uint64_t grown_capacity(uint64_t cap, uint64_t need, uint64_t ceiling) noexcept {
++  if (cap >= ceiling || need <= cap) {
++    return cap;
++  }
++  uint64_t c = cap == 0 ? 1 : cap;
++  while (c < need && c < ceiling) {
++    c *= 2;
++  }
++  return c < ceiling ? c : ceiling;
++}
++
++inline bool full_rings_requested() noexcept {
++  const char* v = std::getenv("AURORA_FULL_RINGS");
++  return v != nullptr && *v != '\0' && *v != '0';
++}
++
++} // namespace aurora::gfx::ring_sizing

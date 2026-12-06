@@ -1,0 +1,3 @@
+# Copie para tuning.conf (mesma pasta). Lido pelo Dusklight.sh a cada boot.
+# export AURORA_FULL_RINGS=1   # volta à alocação fixa de tamanho cheio (comportamento antigo)
+# export DUSK_MEMLOG=0         # desliga o amostrador de memória do launcher
