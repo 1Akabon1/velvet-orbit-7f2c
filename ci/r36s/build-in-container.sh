@@ -39,7 +39,8 @@ cmake -S "$SRC" -B "$BUILD" -G Ninja \
   -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DDUSK_ENABLE_CODE_MODS=ON \
-  -DAURORA_SDL3_PROVIDER=vendor
+  -DAURORA_SDL3_PROVIDER=vendor \
+  -DAURORA_SDL3_LINKAGE=shared
 
 cmake --build "$BUILD" --target dusklight-ship -j"$(nproc)"
 ls -la "$BUILD"/dusklight.ship
