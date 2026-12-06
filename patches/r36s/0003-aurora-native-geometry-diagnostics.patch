@@ -1,0 +1,22 @@
+diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
+index e8c71d5..f6e71e8 100644
+--- a/lib/gx/command_processor.cpp
++++ b/lib/gx/command_processor.cpp
+@@ -1905,7 +1905,7 @@ struct NativeAttrDesc {
+ // (GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS=0), so every decline logged here is a draw
+ // that gets dropped on Mali (see kSkipStorageVertexFetch) — the fix, if it matters,
+ // is to widen native fetch, not texture fetch. Compile-time so there's no env cruft.
+-static constexpr bool kLogNativeDecline = false;
++static constexpr bool kLogNativeDecline = true;
+ static bool native_decline(int reason, GXVtxFmt fmt, int attr) {
+   if constexpr (kLogNativeDecline) {
+     static Module Log("aurora::gx");
+@@ -2085,7 +2085,7 @@ static constexpr bool kStripTopology = true;
+ // Emit a periodic one-line cache/batching summary to confirm the geometry cache is
+ // actually hitting on-device (and how effective run-batching is). Perf-tuning scaffolding;
+ // off by default in shipped builds.
+-static constexpr bool kLogNativeGeomCacheStats = false;
++static constexpr bool kLogNativeGeomCacheStats = true;
+ static constexpr u32 kNativeGeomStatsLogInterval = 300; // frames between summaries
+ // Per-window counters (reset each log interval).
+ static u64 s_geomCacheHits = 0;       // draws served from the persistent cache (no expand/upload)

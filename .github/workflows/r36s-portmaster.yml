@@ -37,6 +37,14 @@ jobs:
           else
             echo "::error::texture cache patch does not apply"; exit 1
           fi
+          P3="$PWD/patches/r36s/0003-aurora-native-geometry-diagnostics.patch"
+          if git -C extern/aurora apply --check "$P3"; then
+            git -C extern/aurora apply "$P3"
+          elif git -C extern/aurora apply --reverse --check "$P3"; then
+            echo "geometry diagnostics patch already applied"
+          else
+            echo "::error::geometry diagnostics patch does not apply"; exit 1
+          fi
 
       - uses: actions/cache@v4
         with:
