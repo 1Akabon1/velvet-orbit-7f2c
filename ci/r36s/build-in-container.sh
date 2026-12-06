@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
 # Runs INSIDE debian:bullseye (arm64, native) -- the maintainers' own shipping recipe (see build.sh and
-# CLAUDE.md in bmdhacks/dusklight): glibc 2.31 floor, clang-19 from apt.llvm.org, libstdc++ 10 (the
-# tree force-includes cmake/std20_compat.hpp), vendor SDL3, Rust via rustup for nod, target
+# CLAUDE.md in bmdhacks/dusklight): glibc 2.31 floor, clang-19 from apt.llvm.org, libstdc++ 10 (the# tree force-includes cmake/std20_compat.hpp), vendor SDL3, Rust via rustup for nod, target
 # `dusklight-ship` (stripped AND symbol-manifest-embedded; do NOT strip it again).
 set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive
 SRC=/work
 BUILD="$SRC/build/r36s"
 
+
+find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) -exec sed -i \
+  -e 's|deb.debian.org/debian-security|archive.debian.org/debian-security|g' \
+  -e 's|deb.debian.org/debian|archive.debian.org/debian|g' \
+  -e 's|security.debian.org/debian-security|archive.debian.org/debian-security|g' \
+  -e 's|security.debian.org|archive.debian.org/debian-security|g' {} +
+
+printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive
 apt-get update
 apt-get install -y --no-install-recommends ca-certificates curl git gnupg make ninja-build pkg-config \
   python3 python3-pip patch file xz-utils unzip ccache build-essential \
