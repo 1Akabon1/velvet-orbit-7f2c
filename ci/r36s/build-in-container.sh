@@ -19,7 +19,8 @@ apt-get update
 apt-get install -y --no-install-recommends ca-certificates curl git gnupg make ninja-build pkg-config \
   python3 python3-pip patch file xz-utils unzip ccache build-essential \
   libcurl4-openssl-dev libpng-dev libsqlite3-dev libfreetype6-dev zlib1g-dev libzstd-dev libssl-dev \
-  libasound2-dev libudev-dev libdbus-1-dev libdrm-dev libgbm-dev libegl1-mesa-dev libgles2-mesa-dev
+  libasound2-dev libudev-dev libdbus-1-dev libdrm-dev libgbm-dev libegl1-mesa-dev libgles2-mesa-dev \
+  libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev
 
 # clang-19 (apt.llvm.org publishes bullseye arm64)
 curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor -o /usr/share/keyrings/llvm.gpg
