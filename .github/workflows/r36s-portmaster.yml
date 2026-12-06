@@ -29,6 +29,14 @@ jobs:
             echo "::error::patch does not apply to the pinned aurora commit"; exit 1
           fi
           git -C extern/aurora log -1 --format='aurora @ %h'
+          P2="$PWD/patches/r36s/0002-aurora-texture-cache-budget.patch"
+          if git -C extern/aurora apply --check "$P2"; then
+            git -C extern/aurora apply "$P2"
+          elif git -C extern/aurora apply --reverse --check "$P2"; then
+            echo "texture cache patch already applied"
+          else
+            echo "::error::texture cache patch does not apply"; exit 1
+          fi
 
       - uses: actions/cache@v4
         with:
