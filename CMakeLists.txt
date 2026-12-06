@@ -10,6 +10,59 @@ borealis_detect_version()
 message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 project(dusklight LANGUAGES C CXX VERSION ${BOREALIS_APP_VERSION})
 
+# Generate Dusklight version metadata for crash_handler.cpp
+execute_process(
+    COMMAND git describe --tags --always
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    OUTPUT_VARIABLE DUSK_WC_DESCRIBE
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+)
+if (NOT DUSK_WC_DESCRIBE)
+    set(DUSK_WC_DESCRIBE "${BOREALIS_APP_VERSION}")
+endif ()
+
+execute_process(
+    COMMAND git branch --show-current
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    OUTPUT_VARIABLE DUSK_WC_BRANCH
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+)
+if (NOT DUSK_WC_BRANCH OR DUSK_WC_BRANCH STREQUAL "HEAD")
+    if (DEFINED ENV{GITHUB_REF_NAME})
+        set(DUSK_WC_BRANCH "$ENV{GITHUB_REF_NAME}")
+    else ()
+        set(DUSK_WC_BRANCH "unknown")
+    endif ()
+endif ()
+
+execute_process(
+    COMMAND git rev-parse --short=12 HEAD
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    OUTPUT_VARIABLE DUSK_WC_REVISION
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+)
+execute_process(
+    COMMAND git log -1 --format=%cs
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    OUTPUT_VARIABLE DUSK_WC_DATE
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    ERROR_QUIET
+)
+
+string(TOLOWER "${CMAKE_SYSTEM_NAME}" DUSK_PLATFORM_NAME)
+
+configure_file(
+    "${CMAKE_SOURCE_DIR}/version.h.in"
+    "${CMAKE_BINARY_DIR}/version.h"
+    @ONLY
+)
+
+include_directories("${CMAKE_BINARY_DIR}")
+
+
 if (APPLE)
     enable_language(OBJC OBJCXX)
 endif ()
