@@ -32,7 +32,7 @@ apt-get install -y --no-install-recommends clang-19 lld-19
 python3 -m pip install --no-cache-dir "cmake>=3.25,<3.31"
 curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
 export PATH="/root/.cargo/bin:$PATH"
-
+sed -i 's/sqlite3_filename name/const char* name/' "$SRC/extern/aurora/lib/gfx/pipeline_cache.cpp"
 export CCACHE_DIR=/ccache CCACHE_MAXSIZE=3G
 cmake -S "$SRC" -B "$BUILD" -G Ninja \
   -DCMAKE_C_COMPILER=clang-19 -DCMAKE_CXX_COMPILER=clang++-19 \
