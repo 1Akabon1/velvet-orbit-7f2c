@@ -72,6 +72,15 @@ jobs:
             echo "::error::native geometry cache test patch does not apply"; exit 1
           fi
 
+          P7="$PWD/patches/r36s/0007-aurora-skip-native-geometry-cache-allocations.patch"
+          if git -C extern/aurora apply --unidiff-zero --check "$P7"; then
+            git -C extern/aurora apply --unidiff-zero "$P7"
+          elif git -C extern/aurora apply --unidiff-zero --reverse --check "$P7"; then
+            echo "native geometry cache allocation patch already applied"
+          else
+            echo "::error::native geometry cache allocation patch does not apply"; exit 1
+          fi
+
       - uses: actions/cache@v4
         with:
           path: ~/.ccache

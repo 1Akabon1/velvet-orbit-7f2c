@@ -10,6 +10,7 @@
 #include "dusk/utilities.hpp"
 #include "mods/svc/save.h"
 
+#include <chrono>
 #include <fstream>
 #include <string_view>
 
@@ -95,6 +96,7 @@ void load_sidecar() {
 }
 
 void flush_sidecar() {
+    const auto buildStart = std::chrono::steady_clock::now();
     nlohmann::json slots = nlohmann::json::array();
     for (const auto& store : s_slots) {
         nlohmann::json slotJson = nlohmann::json::object();
@@ -116,18 +118,30 @@ void flush_sidecar() {
         slots.push_back(std::move(slotJson));
     }
     const nlohmann::json json{{"version", kSidecarVersion}, {"slots", std::move(slots)}};
+    const auto buildUs = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - buildStart).count();
 
     const auto path = sidecar_path();
     const auto tempPath = path.string() + ".tmp";
     try {
+        const auto serializeStart = std::chrono::steady_clock::now();
+        const auto serialized = json.dump(2);
+        const auto serializeUs = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - serializeStart).count();
+
+        const auto diskStart = std::chrono::steady_clock::now();
         {
             std::ofstream out{tempPath, std::ios::trunc};
-            out << json.dump(2);
+            out << serialized;
             if (!out.good()) {
                 throw std::runtime_error("write failed");
             }
         }
         std::filesystem::rename(tempPath, path);
+        const auto diskUs = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - diskStart).count();
+        Log.info("sidecar timing: build={} us, json={} us, disk+rename={} us",
+            buildUs, serializeUs, diskUs);
     } catch (const std::exception& e) {
         Log.error("failed to write mod save sidecar: {}", e.what());
         std::error_code ec;
@@ -196,8 +210,12 @@ void save_slot_written(uint32_t slot, const void* slotData) {
     load_sidecar();
     auto& store = s_slots[slot];
     if (slotData != nullptr) {
+        const auto crcStart = std::chrono::steady_clock::now();
         store.snapshotValid = true;
         store.snapshotCrc = utils::crc32(slotData, kQuestLogSize);
+        const auto crcUs = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - crcStart).count();
+        Log.info("save snapshot CRC: {} us", crcUs);
     }
     flush_sidecar();
     notify(slot, &SaveObserverRecord::onWritten, "save-written");

@@ -30,7 +30,7 @@ namespace dusk {
         void ShowActorSpawner();
 
     private:
-		bool m_showDebugOverlay = false;
+		bool m_showDebugOverlay = true;
 		int m_debugOverlayCorner = 2; // bottom-left
 
 		bool m_showCameraOverlay = false;

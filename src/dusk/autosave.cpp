@@ -2,11 +2,15 @@
 #include "dusk/ui/ui.hpp"
 #include "imgui/ImGuiConsole.hpp"
 #include "mods/svc/save.hpp"
+#include "aurora/lib/logging.hpp"
+#include <chrono>
 
 bool shouldAutoSave = false;
 u8 mSaveBuffer[QUEST_LOG_SIZE * 3];
 u8 mAutoSaveProc = 0;
 int autoSaveWriteState = 0;
+
+static aurora::Module AutoSaveLog("dusk::autosave");
 
 typedef void (*AutoSaveFuncs)();
 static AutoSaveFuncs AutoSaveFuncsProc[] = {
@@ -96,7 +100,13 @@ void enterAutoSave() {
 }
 
 void waitingForWrite() {
+    const auto syncStart = std::chrono::steady_clock::now();
     autoSaveWriteState = g_mDoMemCd_control.SaveSync();
+    const auto syncUs = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - syncStart).count();
+    if (syncUs >= 8000) {
+        AutoSaveLog.warn("SaveSync call took {} us", syncUs);
+    }
 
     if (autoSaveWriteState == 2) {
         mAutoSaveProc = 0;

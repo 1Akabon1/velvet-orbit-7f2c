@@ -116,8 +116,16 @@ namespace dusk {
     }
 
     void ImGuiMenuTools::ShowDebugOverlay() {
-        if (!getSettings().backend.enableAdvancedSettings ||
-            !ImGuiConsole::CheckMenuViewToggle(ImGuiKey_F3, m_showDebugOverlay))
+        const auto& stats = lastFrameAuroraStats;
+        static AuroraStats peakStats{};
+
+        if (stats.lastVertSize > peakStats.lastVertSize) peakStats.lastVertSize = stats.lastVertSize;
+        if (stats.lastUniformSize > peakStats.lastUniformSize) peakStats.lastUniformSize = stats.lastUniformSize;
+        if (stats.lastIndexSize > peakStats.lastIndexSize) peakStats.lastIndexSize = stats.lastIndexSize;
+        if (stats.lastStorageSize > peakStats.lastStorageSize) peakStats.lastStorageSize = stats.lastStorageSize;
+        if (stats.lastTextureUploadSize > peakStats.lastTextureUploadSize) peakStats.lastTextureUploadSize = stats.lastTextureUploadSize;
+
+        if (!ImGuiConsole::CheckMenuViewToggle(ImGuiKey_F3, m_showDebugOverlay))
         {
             return;
         }
@@ -147,7 +155,16 @@ namespace dusk {
 
             ImGui::Separator();
 
-            const auto& stats = lastFrameAuroraStats;
+            ImGuiStringViewText(fmt::format(FMT_STRING("Peak vertex:       {}\n"),
+                BytesToString(peakStats.lastVertSize)));
+            ImGuiStringViewText(fmt::format(FMT_STRING("Peak uniform:      {}\n"),
+                BytesToString(peakStats.lastUniformSize)));
+            ImGuiStringViewText(fmt::format(FMT_STRING("Peak index:        {}\n"),
+                BytesToString(peakStats.lastIndexSize)));
+            ImGuiStringViewText(fmt::format(FMT_STRING("Peak storage:      {}\n"),
+                BytesToString(peakStats.lastStorageSize)));
+            ImGuiStringViewText(fmt::format(FMT_STRING("Peak tex upload:   {}\n"),
+                BytesToString(peakStats.lastTextureUploadSize)));
 
             ImGuiStringViewText(
                 fmt::format(FMT_STRING("Queued pipelines:  {}\n"), stats.queuedPipelines));
