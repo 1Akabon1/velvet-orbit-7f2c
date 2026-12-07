@@ -52,15 +52,8 @@ if [ ! -f "$DUSK_USER_DIR/config.json" ] && [ -f "$DUSK_USER_DIR/config.json.def
   cp -f "$DUSK_USER_DIR/config.json.default" "$DUSK_USER_DIR/config.json"
 fi
 
-# Wipe the shader caches only when a newer binary is installed; normal launches
-# keep them so warm boots skip the cold compile storm.
-CACHE_DIR="$DUSK_USER_DIR"
-if [ "$GAMEDIR/dusklight.aarch64" -nt "$CACHE_DIR/pipeline_cache.db" ]; then
-  # Plain echo, not pm_message: its GUI helper grabs the display and breaks rendering.
-  echo "New Dusklight build detected - clearing stale shader caches."
-  rm -f "$CACHE_DIR"/pipeline_cache.db* "$CACHE_DIR"/program_binary_cache.db* \
-        "$CACHE_DIR"/program_binary_cache.loading
-fi
+# Preserve shader caches across application updates. Aurora validates driver fingerprints and pipeline config versions.
+echo "Preserving shader caches; Aurora handles cache validation."
 
 export LD_LIBRARY_PATH="$GAMEDIR/libs.${DEVICE_ARCH}:$LD_LIBRARY_PATH"
 export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
