@@ -45,6 +45,14 @@ jobs:
           else
             echo "::error::geometry diagnostics patch does not apply"; exit 1
           fi
+          P4="$PWD/patches/r36s/0004-aurora-memory-diagnostics.patch"
+          if git -C extern/aurora apply --check "$P4"; then
+            git -C extern/aurora apply "$P4"
+          elif git -C extern/aurora apply --reverse --check "$P4"; then
+            echo "memory diagnostics patch already applied"
+          else
+            echo "::error::memory diagnostics patch does not apply"; exit 1
+          fi
 
       - uses: actions/cache@v4
         with:
