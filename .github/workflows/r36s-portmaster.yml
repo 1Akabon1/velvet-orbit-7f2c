@@ -54,6 +54,15 @@ jobs:
             echo "::error::memory diagnostics patch does not apply"; exit 1
           fi
 
+          P5="$PWD/patches/r36s/0005-aurora-render-stall-diagnostics.patch"
+          if git -C extern/aurora apply --unidiff-zero --check "$P5"; then
+            git -C extern/aurora apply --unidiff-zero "$P5"
+          elif git -C extern/aurora apply --unidiff-zero --reverse --check "$P5"; then
+            echo "render stall diagnostics patch already applied"
+          else
+            echo "::error::render stall diagnostics patch does not apply"; exit 1
+          fi
+
       - uses: actions/cache@v4
         with:
           path: ~/.ccache

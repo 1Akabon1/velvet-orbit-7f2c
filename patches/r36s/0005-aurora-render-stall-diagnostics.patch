@@ -1,0 +1,58 @@
+diff --git a/lib/gfx/common.cpp b/lib/gfx/common.cpp
+index a47c1ac..f2ad96d 100644
+--- a/lib/gfx/common.cpp
++++ b/lib/gfx/common.cpp
+@@ -219,0 +220 @@ static void wait_frame_buffer_fence(size_t slot) {
++  const auto waitStart = std::chrono::steady_clock::now();
+@@ -231,0 +233,5 @@ static void wait_frame_buffer_fence(size_t slot) {
++  const auto waitMs = std::chrono::duration_cast<std::chrono::milliseconds>(
++      std::chrono::steady_clock::now() - waitStart).count();
++  if (waitMs >= 8) {
++    Log.warn("[R36S_STALL] GPU framebuffer fence slot {} waited {} ms", slot, waitMs);
++  }
+diff --git a/lib/gfx/render_worker.cpp b/lib/gfx/render_worker.cpp
+index eb9f9da..06ac510 100644
+--- a/lib/gfx/render_worker.cpp
++++ b/lib/gfx/render_worker.cpp
+@@ -6,0 +7 @@
++#include "../internal.hpp"
+@@ -9,0 +11 @@ namespace aurora::gfx::render_worker {
++static Module Log("aurora::gfx::render_worker");
+@@ -91,0 +94 @@ bool BoundedQueue::push(QueueItem item) {
++  const auto waitStart = std::chrono::steady_clock::now();
+@@ -92,0 +96,5 @@ bool BoundedQueue::push(QueueItem item) {
++  const auto waitMs = std::chrono::duration_cast<std::chrono::milliseconds>(
++      std::chrono::steady_clock::now() - waitStart).count();
++  if (waitMs >= 8) {
++    Log.warn("[R36S_STALL] render queue blocked for {} ms ({} queued)", waitMs, m_items.size());
++  }
+diff --git a/lib/webgpu/sdl2shim_present.cpp b/lib/webgpu/sdl2shim_present.cpp
+index 68f8616..b4dc11e 100644
+--- a/lib/webgpu/sdl2shim_present.cpp
++++ b/lib/webgpu/sdl2shim_present.cpp
+@@ -396,0 +397 @@ std::optional<AcquiredFrame> acquire() {
++    const auto slotWaitStart = std::chrono::steady_clock::now();
+@@ -397,0 +399,5 @@ std::optional<AcquiredFrame> acquire() {
++    const auto slotWaitMs = std::chrono::duration_cast<std::chrono::milliseconds>(
++        std::chrono::steady_clock::now() - slotWaitStart).count();
++    if (slotWaitMs >= 8) {
++      Log.warn("[R36S_STALL] presentation slot {} blocked for {} ms", slotIndex, slotWaitMs);
++    }
+@@ -414,0 +421 @@ std::optional<AcquiredFrame> acquire() {
++    const auto fenceWaitStart = std::chrono::steady_clock::now();
+@@ -415,0 +423,5 @@ std::optional<AcquiredFrame> acquire() {
++    const auto fenceWaitMs = std::chrono::duration_cast<std::chrono::milliseconds>(
++        std::chrono::steady_clock::now() - fenceWaitStart).count();
++    if (fenceWaitMs >= 8) {
++      Log.warn("[R36S_STALL] reverse GPU fence slot {} waited {} ms", slotIndex, fenceWaitMs);
++    }
+@@ -500 +512,8 @@ void flush_present() {
+-    if (!g_frameReady.wait_for(lock, PresentWaitTimeout, ready)) {
++    const auto frameWaitStart = std::chrono::steady_clock::now();
++    const bool frameReady = g_frameReady.wait_for(lock, PresentWaitTimeout, ready);
++    const auto frameWaitMs = std::chrono::duration_cast<std::chrono::milliseconds>(
++        std::chrono::steady_clock::now() - frameWaitStart).count();
++    if (frameWaitMs >= 8) {
++      Log.warn("[R36S_STALL] waiting for render worker frame took {} ms", frameWaitMs);
++    }
++    if (!frameReady) {
