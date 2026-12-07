@@ -63,6 +63,15 @@ jobs:
             echo "::error::render stall diagnostics patch does not apply"; exit 1
           fi
 
+          P6="$PWD/patches/r36s/0006-aurora-disable-native-geometry-cache-test.patch"
+          if git -C extern/aurora apply --unidiff-zero --check "$P6"; then
+            git -C extern/aurora apply --unidiff-zero "$P6"
+          elif git -C extern/aurora apply --unidiff-zero --reverse --check "$P6"; then
+            echo "native geometry cache test patch already applied"
+          else
+            echo "::error::native geometry cache test patch does not apply"; exit 1
+          fi
+
       - uses: actions/cache@v4
         with:
           path: ~/.ccache

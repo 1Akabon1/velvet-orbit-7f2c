@@ -1,0 +1,12 @@
+diff --git a/lib/gx/command_processor.cpp b/lib/gx/command_processor.cpp
+--- a/lib/gx/command_processor.cpp
++++ b/lib/gx/command_processor.cpp
+@@ -2066,7 +2066,7 @@
+ // + re-upload cost. Keyed by the source FIFO bytes plus the decode layout (and, for
+ // indexed attributes, the referenced arrays' contents) so two draws collide in the cache
+ // only when they truly expand to identical geometry.
+-static constexpr bool kNativeGeomCacheEnabled = true;
++static constexpr bool kNativeGeomCacheEnabled = false;
+ // Byte floor below which caching isn't worth the hash/bookkeeping. NOTE: the 2-frame
+ // recurrence gate in native_geom_resolve_ranges (not this size gate) is what actually keeps
+ // transient one-shot draws out of the persistent cache, so this only needs to skip trivially
